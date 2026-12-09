@@ -89,3 +89,21 @@ test('startProcess crea tasques enllaçades en seqüència (0.2)', () => {
   C.setTaskState(st, els[0], nb.columnes[2].id);
   assert.equal(C.blocked(st, els[1]), false);
 });
+
+test('vistes: filterVista i groupBy (0.3)', () => {
+  const st = C.newState(); const nb = st.llibretes[0];
+  const a = C.newElement('text', { md: 'a' }, { x: 0, y: 0 }); a.llibretaId = nb.id; a.etiquetes = ['sbs', 'urgent'];
+  const b = C.newElement('veu', {}, null); b.etiquetes = ['sbs'];
+  const c = C.newElement('text', { md: 'c' }, { x: 9, y: 9 }); c.llibretaId = nb.id;
+  st.elements.push(a, b, c);
+  const v = C.newVista('SBS', { etiquetes: ['SBS'] }, 'grups', 'etiqueta');
+  const els = C.filterVista(st, v);
+  assert.deepEqual(els.map(e => e.id).sort(), [a.id, b.id].sort());
+  const g = C.groupBy(st, els, 'etiqueta');
+  assert.equal(g.get('sbs').length, 2);
+  assert.equal(g.get('urgent').length, 1);
+  const gt = C.groupBy(st, C.filterVista(st, C.newVista('tot', {}, 'grups', 'tipus')), 'tipus');
+  assert.equal(gt.get('text').length, 2);
+  const ge = C.groupBy(st, [c], 'etiqueta');
+  assert.equal(ge.get('(sense etiqueta)').length, 1);
+});

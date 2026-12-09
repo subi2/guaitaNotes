@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // guaitaNotes — nucli pur (model, regles d'espai, cerca, import/export)
 // © SBS BiM Consulting, Jordi Subirós
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const FORMAT = 'guaitaNotes';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -166,6 +166,34 @@ function blocked(st, el) {
   return !(c && c.fet);
 }
 
+// ---- vistes (0.3) ----
+function newVista(nom, criteri, disposicio, agruparPer) {
+  return { id: uid(), nom, criteri: Object.assign({ q: '', etiquetes: [], tipus: [], estat: [], regio: '', llibreta: '' }, criteri || {}),
+    disposicio: disposicio || 'grups', agruparPer: agruparPer || 'etiqueta', oberta: true, modificat: now() };
+}
+function filterVista(st, v) {
+  const c = v.criteri;
+  return st.elements.filter(e => {
+    if (c.llibreta && e.llibretaId !== c.llibreta) return false;
+    if (c.regio) { const r = st.regions.find(x => x.id === c.regio); if (!r || !e.pos || e.llibretaId !== r.llibretaId || !regionContains(r, { x: e.pos.x + 1, y: e.pos.y + 1 })) return false; }
+    if (c.estat && c.estat.length) { if (!e.tasca) return false; const nb = st.llibretes.find(n => n.id === e.llibretaId) || st.llibretes[0]; const col = nb.columnes.find(k => k.id === e.tasca.estat);
+      const key = !col ? '' : col.fet ? 'fet' : nb.columnes.indexOf(col) === 0 ? 'pendent' : 'en-curs'; if (!c.estat.includes(key)) return false; }
+    return matchCriteria(e, { etiquetes: c.etiquetes, tipus: c.tipus, q: c.q });
+  });
+}
+function groupBy(st, els, camp) {
+  const m = new Map(), add = (k, e) => { if (!m.has(k)) m.set(k, []); m.get(k).push(e); };
+  for (const e of els) {
+    if (camp === 'etiqueta') { if (e.etiquetes && e.etiquetes.length) e.etiquetes.forEach(t => add(t, e)); else add('(sense etiqueta)', e); }
+    else if (camp === 'tipus') add(e.tipus, e);
+    else if (camp === 'estat') { if (!e.tasca) add('(no és tasca)', e); else { const nb = st.llibretes.find(n => n.id === e.llibretaId) || st.llibretes[0]; const col = nb.columnes.find(k => k.id === e.tasca.estat); add(col ? col.nom : '?', e); } }
+    else if (camp === 'regio') { const r = e.pos ? regionAt(st, e.llibretaId, { x: e.pos.x + 1, y: e.pos.y + 1 }) : null; add(r ? r.nom : e.pos ? '(fora de regions)' : '(safata)', e); }
+    else if (camp === 'llibreta') { const nb = st.llibretes.find(n => n.id === e.llibretaId); add(nb ? nb.nom : '(safata)', e); }
+    else add('', e);
+  }
+  return m;
+}
+
 // ---- cerca ----
 function textOf(el) {
   const c = el.contingut || {};
@@ -190,5 +218,5 @@ function parseImport(str) {
 
 const Core = { VERSION, FORMAT, uid, norm, MIDES, newState, newNotebook, newElement, newRegion, newSingularity, newColumns,
   ytParse, classifyPaste, isUrl, rectOf, regionContains, regionAt, overlaps, freeSpotNear, matchCriteria, bestSingularity,
-  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked };
+  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked, newVista, filterVista, groupBy };
 if (typeof module !== 'undefined') module.exports = Core;
