@@ -74,3 +74,18 @@ test('bestSingularity i magnetPull', () => {
   assert.ok(p.x < 1100 && p.x > 1000);
   assert.deepEqual(C.magnetPull(st, e, { x: 5000, y: 0 }), { x: 5000, y: 0 });
 });
+
+test('startProcess crea tasques enllaçades en seqüència (0.2)', () => {
+  const st = C.newState(); const nb = st.llibretes[0];
+  const tpl = C.newTemplate('Preparar curs', ['Temari', 'Material', 'Inscripcions', 'Sessió'], true);
+  const els = C.startProcess(st, nb.id, tpl, { x: 0, y: 0 });
+  assert.equal(els.length, 4);
+  assert.equal(st.enllacos.filter(l => l.tipus === 'sequencia').length, 3);
+  assert.equal(els[1].pos.x - els[0].pos.x, 260);
+  assert.equal(els[2].tasca.pas, 3);
+  assert.ok(els.every(e => e.tasca.procesId === els[0].tasca.procesId));
+  assert.equal(C.blocked(st, els[0]), false);
+  assert.equal(C.blocked(st, els[1]), true);
+  C.setTaskState(st, els[0], nb.columnes[2].id);
+  assert.equal(C.blocked(st, els[1]), false);
+});

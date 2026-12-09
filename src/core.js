@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // guaitaNotes — nucli pur (model, regles d'espai, cerca, import/export)
 // © SBS BiM Consulting, Jordi Subirós
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const FORMAT = 'guaitaNotes';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -142,6 +142,30 @@ function removeColumn(st, nb, colId) {
   return true;
 }
 
+// ---- processos (0.2) ----
+function newTemplate(nom, passos, sequencial) {
+  return { id: uid(), nom, sequencial: sequencial !== false, passos: passos.map(t => typeof t === 'string' ? { text: t, etiquetes: [] } : t), modificat: now() };
+}
+function startProcess(st, nbId, tpl, p) {
+  const nb = st.llibretes.find(n => n.id === nbId), pid = uid(), els = [];
+  tpl.passos.forEach((ps, i) => {
+    const e = newElement('text', { md: ps.text }, { x: Math.round(p.x + i * 260), y: Math.round(p.y) });
+    e.llibretaId = nbId; e.etiquetes = [...(ps.etiquetes || [])];
+    makeTask(e, nb); e.tasca.procesId = pid; e.tasca.pas = i + 1; e.tasca.proces = tpl.nom; e.tasca.sequencial = tpl.sequencial; e.tasca.ordre = i;
+    st.elements.push(e); els.push(e);
+    if (i) st.enllacos.push({ id: uid(), origen: els[i - 1].id, desti: e.id, tipus: 'sequencia', modificat: now() });
+  });
+  return els;
+}
+function blocked(st, el) {
+  const t = el.tasca; if (!t || !t.procesId || !t.sequencial || t.pas <= 1) return false;
+  const nb = st.llibretes.find(n => n.id === el.llibretaId); if (!nb) return false;
+  const prev = st.elements.find(e => e.tasca && e.tasca.procesId === t.procesId && e.tasca.pas === t.pas - 1);
+  if (!prev) return false;
+  const c = nb.columnes.find(c => c.id === prev.tasca.estat);
+  return !(c && c.fet);
+}
+
 // ---- cerca ----
 function textOf(el) {
   const c = el.contingut || {};
@@ -166,5 +190,5 @@ function parseImport(str) {
 
 const Core = { VERSION, FORMAT, uid, norm, MIDES, newState, newNotebook, newElement, newRegion, newSingularity, newColumns,
   ytParse, classifyPaste, isUrl, rectOf, regionContains, regionAt, overlaps, freeSpotNear, matchCriteria, bestSingularity,
-  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport };
+  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked };
 if (typeof module !== 'undefined') module.exports = Core;

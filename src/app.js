@@ -1,5 +1,7 @@
 // ---- estat de l'aplicació, desfer/refer, utilitats ----
 const VERSION = Core.VERSION;
+const EXTRA_TOOLS = [];
+const HOOKS = { menus: [], init: [], migrate: [], tree: [], keys: [], keysHelp: [], legal: [] };
 const $ = id => document.getElementById(id);
 const S = { st: null, nbId: null, tool: 'sel', sel: new Set(), selKind: null, undo: [], redo: [], view: 'llenc',
   space: false, camHist: [], camFut: [], editing: null, linkFrom: null };

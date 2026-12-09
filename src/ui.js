@@ -1,17 +1,16 @@
 // ---- interfície: menús, eines, arbre, propietats, pestanyes, diàlegs, cerca, teclat, inici ----
-const TOOLS = [['sel', 'Selecciona (1 o Esc)'], ['pan', 'Mou la vista (H o espai)'], ['text', 'Nota de text (doble clic al llenç)'], '|', ['regio', 'Regió: secció o pàgina (R)'], ['sing', 'Singularitat (S)'], ['enllac', 'Enllaça dos elements (L)']];
-const EXTRA_TOOLS = [];
+const TOOLS_BASE = [['sel', 'Selecciona (1 o Esc)'], ['pan', 'Mou la vista (H o espai)'], ['text', 'Nota de text (doble clic al llenç)'], '|', ['regio', 'Regió: secció o pàgina (R)'], ['sing', 'Singularitat (S)'], ['enllac', 'Enllaça dos elements (L)']];
 function setTool(t) {
   S.tool = t; S.linkFrom = null;
   const st = $('stage'); st.className = st.className.replace(/\btool-\w+/g, '').trim(); st.classList.add('tool-' + t);
   if (nb().fons && nb().fons.to === 'clar') st.classList.add('clar');
   document.querySelectorAll('#toolbar .tb').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  const hints = { regio: 'Arrossega per dibuixar una regió. Dins d\'una secció serà una pàgina.', sing: 'Clica on vulguis posar la singularitat.', enllac: 'Clica l\'element d\'origen i després el de destí.', text: 'Clica on vulguis escriure.', llapis: 'Dibuixa amb el llapis. Cada traç és un element.', goma: 'Clica un traç per esborrar-lo.' };
+  const hints = { regio: 'Arrossega per dibuixar una regió. Dins d\'una secció serà una pàgina.', sing: 'Clica on vulguis posar la singularitat.', enllac: 'Clica l\'element d\'origen i després el de destí.', text: 'Clica on vulguis escriure.', proces: 'Clica on vols començar el procés.', llapis: 'Dibuixa amb el llapis. Cada traç és un element.', goma: 'Clica un traç per esborrar-lo.' };
   $('hint').textContent = hints[t] || ''; $('hint').classList.toggle('hidden', !hints[t]);
   scheduleDraw();
 }
 function renderToolbar() {
-  const all = [...TOOLS, ...EXTRA_TOOLS];
+  const all = [...TOOLS_BASE, ...EXTRA_TOOLS];
   $('toolbar').innerHTML = all.map(t => t === '|' ? '<div class="tbsep"></div>' : `<button class="tb${S.tool === t[0] ? ' on' : ''}" data-t="${t[0]}" title="${t[1]}" aria-label="${t[1]}">${ico(t[0])}</button>`).join('')
     + `<div class="tbsep"></div><button class="tb" id="tbFit" title="Ajusta-ho tot a pantalla (Maj+1)">${ico('ajusta')}</button><button class="tb" id="tbKan" title="Kanban">${ico('kanban')}</button>`;
   $('toolbar').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { setView('llenc'); setTool(b.dataset.t); });
@@ -38,7 +37,7 @@ function menuDef() {
     ['Eines', [['Selecciona', () => setTool('sel'), '1'], ['Mou la vista', () => setTool('pan'), 'H'], ['Nota de text', () => setTool('text')], ['Regió', () => setTool('regio'), 'R'], ['Singularitat', () => setTool('sing'), 'S'], ['Enllaç', () => setTool('enllac'), 'L'], '-', ['Reubica cap a la singularitat', relocateSel]]],
     ['Ajuda', [['Dreceres de teclat', shortcutsDlg, '?'], ['Avisos legals i de tercers', legalDlg], ['Quant a guaitaNotes', aboutDlg]]]
   ];
-  if (typeof extendMenus === 'function') extendMenus(M);
+  HOOKS.menus.forEach(f => f(M));
   return M;
 }
 function renderMenus() {
@@ -82,7 +81,7 @@ function renderTree() {
     rec(null, 1);
     const sg = S.st.singularitats.filter(s => s.llibretaId === n.id);
     if (sg.length) { h += '<div class="tlbl" style="padding-left:24px">Singularitats</div>'; sg.forEach(s => h += `<div class="tn sg${S.selKind === 'sing' && S.sel.has(s.id) ? ' on' : ''}" data-sing="${s.id}" style="padding-left:24px"><span class="sw" style="background:${s.color}"></span><span>${esc(s.nom)}</span></div>`); }
-    if (typeof treeExtra === 'function') h += treeExtra(n);
+    h += HOOKS.tree.map(f => f(n)).join('');
   }
   T.innerHTML = h;
   T.querySelectorAll('[data-nb]').forEach(d => d.onclick = () => { if (S.nbId !== d.dataset.nb) { S.nbId = d.dataset.nb; S.sel.clear(); S.selKind = null; clearLayer(); persist(); refresh(); applyCam(); } else fitAll(); });
@@ -248,11 +247,11 @@ function aboutDlg() {
 function legalDlg() {
   dlg('Avisos legals i de tercers', `<p><b>YouTube.</b> Els vídeos es mostren amb el reproductor oficial incrustat (youtube-nocookie.com) i la miniatura pública de YouTube. guaitaNotes no descarrega vídeos ni àudio. L'ús del reproductor està subjecte a les Condicions del servei de YouTube.</p>
   <p><b>Fonts.</b> IBM Plex Sans i IBM Plex Mono (SIL Open Font License 1.1), si estan instal·lades al sistema.</p>
-  ${typeof legalExtra === 'function' ? legalExtra() : ''}
+  ${HOOKS.legal.map(f => f()).join('')}
   <p class="note">guaitaNotes és una aplicació independent. Les marques d'altres productes de notes o de tauler de tasques pertanyen als seus titulars i no s'hi fa referència.</p>`, [{ t: 'Tanca', pri: true }]);
 }
 function shortcutsDlg() {
-  const K = [['N', 'Escriu una idea (safata)'], ['V', 'Comença o atura una nota de veu'], ['Ctrl+V', 'Enganxa text, enllaç, vídeo, imatge o fitxer'], ['Doble clic', 'Nota de text al llenç'], ['T', 'Converteix en tasca'], ['Ctrl+K', 'Cerca'], ['1 / Esc', 'Selecciona'], ['H o espai', 'Mou la vista'], ['R', 'Regió'], ['S', 'Singularitat'], ['L', 'Enllaç'], ['Maj+arrossega', 'Selecció per àrea'], ['Alt+deixa anar', 'Sense imant de singularitat'], ['Maj+1', 'Ajusta-ho tot'], ['Alt+← / →', 'Historial de vista'], ['Supr', 'Elimina'], ['Ctrl+Z / Ctrl+Y', 'Desfés / refés'], ...(typeof extraKeysHelp === 'function' ? extraKeysHelp() : [])];
+  const K = [['N', 'Escriu una idea (safata)'], ['V', 'Comença o atura una nota de veu'], ['Ctrl+V', 'Enganxa text, enllaç, vídeo, imatge o fitxer'], ['Doble clic', 'Nota de text al llenç'], ['T', 'Converteix en tasca'], ['Ctrl+K', 'Cerca'], ['1 / Esc', 'Selecciona'], ['H o espai', 'Mou la vista'], ['R', 'Regió'], ['S', 'Singularitat'], ['L', 'Enllaç'], ['Maj+arrossega', 'Selecció per àrea'], ['Alt+deixa anar', 'Sense imant de singularitat'], ['Maj+1', 'Ajusta-ho tot'], ['Alt+← / →', 'Historial de vista'], ['Supr', 'Elimina'], ['Ctrl+Z / Ctrl+Y', 'Desfés / refés'], ...HOOKS.keysHelp.flatMap(f => f())];
   dlg('Dreceres de teclat', `<div class="pf" style="padding:0;grid-template-columns:150px 1fr">${K.map(k => `<span class="mono">${k[0]}</span><span>${k[1]}</span>`).join('')}</div>`, [{ t: 'Tanca', pri: true }]);
 }
 function focusCapture() { if ($('right').classList.contains('closed')) togglePanel('right'); $('capText').focus(); }
@@ -312,7 +311,7 @@ function initKeys() {
     if (ctrl && k.toLowerCase() === 'a') { e.preventDefault(); selectAll(); return; }
     if (ctrl || e.altKey && !['ArrowLeft', 'ArrowRight'].includes(k)) return;
     if (e.altKey && k === 'ArrowLeft') { camBack(); return; } if (e.altKey && k === 'ArrowRight') { camFwd(); return; }
-    if (typeof extraKeys === 'function' && extraKeys(e)) return;
+    if (HOOKS.keys.some(f => f(e))) return;
     const map = { n: focusCapture, v: toggleRecord, t: toggleTask, h: () => setTool('pan'), r: () => setTool('regio'), s: () => setTool('sing'), l: () => setTool('enllac'), '1': () => setTool('sel'), '?': shortcutsDlg, '+': () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 1.25), '-': () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 0.8), '!': fitAll };
     if (k === 'Escape') { setTool('sel'); clearSel(); S.linkFrom = null; return; }
     if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); deleteSelection(); return; }
@@ -336,10 +335,10 @@ async function init() {
   await DB.open();
   let st = null; try { const raw = await DB.load(); if (raw) st = Core.parseImport(JSON.stringify({ format: Core.FORMAT, state: JSON.parse(raw) })).state; } catch (e) { st = null; }
   S.st = st || seedState(); S.nbId = S.st.llibretes[0].id; S.st.versio = VERSION;
-  if (typeof migrateState === 'function') migrateState(S.st);
+  HOOKS.migrate.forEach(f => f(S.st));
   renderToolbar(); initMenus(); renderMenus(); initStage(); initCapture(); initKeys(); setTool('sel');
   $('addNb').onclick = newNotebookDlg;
-  if (typeof initExtras === 'function') initExtras();
+  HOOKS.init.forEach(f => f());
   if (innerWidth < 700) { $('left').classList.add('closed'); $('right').classList.add('closed'); }
   resizeCanvas(); refresh(); persist();
   if (/[?&]captura\b/.test(location.search) || (innerWidth < 700 && !/[?&]app\b/.test(location.search))) openCapture();
