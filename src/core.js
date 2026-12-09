@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // guaitaNotes — nucli pur (model, regles d'espai, cerca, import/export)
 // © SBS BiM Consulting, Jordi Subirós
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 const FORMAT = 'guaitaNotes';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -215,6 +215,19 @@ function mergeStates(L, R) {
   return out;
 }
 
+// ---- tinta (0.5) ----
+function simplify(pts, eps) {
+  if (pts.length < 3) return pts.slice();
+  const d2 = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy; if (!L) return (p[0] - a[0]) ** 2 + (p[1] - a[1]) ** 2;
+    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)); return (p[0] - a[0] - t * dx) ** 2 + (p[1] - a[1] - t * dy) ** 2; };
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) { const [i, j] = stack.pop(); let m = -1, md = eps * eps;
+    for (let k = i + 1; k < j; k++) { const d = d2(pts[k], pts[i], pts[j]); if (d > md) { md = d; m = k; } }
+    if (m > 0) { keep[m] = 1; stack.push([i, m], [m, j]); } }
+  return pts.filter((p, i) => keep[i]);
+}
+
 // ---- cerca ----
 function textOf(el) {
   const c = el.contingut || {};
@@ -239,5 +252,5 @@ function parseImport(str) {
 
 const Core = { VERSION, FORMAT, uid, norm, MIDES, newState, newNotebook, newElement, newRegion, newSingularity, newColumns,
   ytParse, classifyPaste, isUrl, rectOf, regionContains, regionAt, overlaps, freeSpotNear, matchCriteria, bestSingularity,
-  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked, newVista, filterVista, groupBy, mergeStates };
+  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked, newVista, filterVista, groupBy, mergeStates, simplify };
 if (typeof module !== 'undefined') module.exports = Core;

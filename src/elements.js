@@ -40,8 +40,6 @@ function fillFx(d, el, card) {
   let foot = '';
   if (card) foot = `<div class="cf">${el.tasca && el.tasca.data ? esc(fmtDate(el.tasca.data)) : ''}${el.tasca && el.tasca.subtasques.length ? ` ${el.tasca.subtasques.filter(s => s.fet).length}/${el.tasca.subtasques.length}` : ''}<button data-show="${el.id}">${el.pos ? 'Mostra al llenç' : 'A la safata'}</button></div>`;
   d.innerHTML = `<div class="bar"></div>${head}${body}${foot}${card ? '' : '<div class="rz" title="Redimensiona"></div>'}`;
-  if (el.tipus === 'tinta' && !card) d.style.background = 'transparent', d.style.borderColor = 'transparent';
-  else d.style.background = d.style.borderColor = '';
   d.querySelectorAll('[data-blob]').forEach(async m => { const u = await blobURL(m.dataset.blob); if (u) m.src = u; });
 }
 async function downloadBlob(id, nom) { const b = await DB.blobGet(id); if (!b) return toast('No es troba el fitxer'); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nom || 'fitxer'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }

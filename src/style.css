@@ -144,6 +144,12 @@ header{height:42px;display:flex;align-items:center;gap:2px;padding:0 10px;backgr
 .fx .host{color:var(--dim);font-family:var(--mono);font-size:11px}
 .fx .rz{position:absolute;right:0;bottom:0;width:12px;height:12px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--line) 50%)}
 .fx .tr{color:var(--dim);font-size:12px;margin-top:3px}
+#layer .fx.t-tinta{background:transparent;border-color:transparent}
+#layer .fx.t-tinta>.bar,#layer .fx.t-tinta>.rz{display:none}
+#layer .fx.t-tinta.sel{border-color:var(--accent);border-style:dashed}
+#layer.z-far .fx.t-tinta>.bd{visibility:visible}
+#stage.tool-llapis,#stage.tool-goma{cursor:crosshair}
+#stage.tool-llapis .fx{pointer-events:none}
 /* zoom semàntic */
 #layer.z-mid .fx .bd>*:not(.ttl){display:none}
 #layer.z-mid .fx .bd{white-space:nowrap;text-overflow:ellipsis}

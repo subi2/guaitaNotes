@@ -125,3 +125,13 @@ test('mergeStates: unió, LWW i esborrats (0.4)', () => {
   assert.equal(M.llibretes.length, 1);
   assert.equal(M.llibretes[0].id, nb.id);
 });
+
+test('simplify (RDP) redueix punts alineats (0.5)', () => {
+  const pts = []; for (let i = 0; i <= 50; i++) pts.push([i, i * 2, 0.5]);
+  pts.push([60, 0, 0.5]);
+  const s = C.simplify(pts, 0.5);
+  assert.equal(s.length, 3);
+  assert.deepEqual(s[0], [0, 0, 0.5]);
+  assert.deepEqual(s[2], [60, 0, 0.5]);
+  assert.equal(C.simplify([[1, 1, 1]], 1).length, 1);
+});

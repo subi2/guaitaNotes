@@ -5,7 +5,7 @@ function setTool(t) {
   const st = $('stage'); st.className = st.className.replace(/\btool-\w+/g, '').trim(); st.classList.add('tool-' + t);
   if (nb().fons && nb().fons.to === 'clar') st.classList.add('clar');
   document.querySelectorAll('#toolbar .tb').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  const hints = { regio: 'Arrossega per dibuixar una regió. Dins d\'una secció serà una pàgina.', sing: 'Clica on vulguis posar la singularitat.', enllac: 'Clica l\'element d\'origen i després el de destí.', text: 'Clica on vulguis escriure.', proces: 'Clica on vols començar el procés.', llapis: 'Dibuixa amb el llapis. Cada traç és un element.', goma: 'Clica un traç per esborrar-lo.' };
+  const hints = { regio: 'Arrossega per dibuixar una regió. Dins d\'una secció serà una pàgina.', sing: 'Clica on vulguis posar la singularitat.', enllac: 'Clica l\'element d\'origen i després el de destí.', text: 'Clica on vulguis escriure.', proces: 'Clica on vols començar el procés.', llapis: 'Dibuixa. Els traços seguits s\'agrupen en un mateix dibuix.', goma: 'Clica un traç per esborrar-lo.' };
   $('hint').textContent = hints[t] || ''; $('hint').classList.toggle('hidden', !hints[t]);
   scheduleDraw();
 }
