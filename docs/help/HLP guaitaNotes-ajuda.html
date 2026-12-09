@@ -1,0 +1,106 @@
+<!--
+  Guaita Apps - Suite d'eines autònomes per a arquitectura, BIM i documentació.
+  Copyright (c) 2026 Jordi Subirós
+  GNU Affero General Public License v3.0
+  See LICENSE file for details
+-->
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>guaitaNotes — Manual d'ús</title><link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b0d0c;--bg2:#141817;--bg3:#1e2321;--line:#2a312e;--tx:#e7ece9;--tx2:#a3ada8;--accent:#C6FF00;--accent-2:#FF2ECC;--accent-3:#00E5FF;--accent-4:#FFE500;--sans:'Space Grotesk','IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 var(--sans);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;background:rgba(11,13,12,.92);z-index:-1}
+.brand{display:flex;align-items:center;gap:10px;font:600 14px var(--mono);letter-spacing:.14em}.brand small{color:var(--tx2);font-weight:400;text-transform:lowercase;letter-spacing:.06em}
+.brand .cells,.fb .cells{display:grid;gap:3px}.brand .cells{grid-template-columns:repeat(2,13px)}.fb .cells{grid-template-columns:repeat(2,6px);gap:2px}
+.cells span{border-radius:2px;display:block}.brand .cells span{width:13px;height:13px}.fb .cells span{width:6px;height:6px;border-radius:1px}
+.cells span:nth-child(1){background:var(--accent)}.cells span:nth-child(2){background:var(--accent-2)}.cells span:nth-child(3){background:var(--accent-3)}.cells span:nth-child(4){background:var(--accent-4)}
+header.hero{max-width:1080px;margin:0 auto;padding:56px 20px 24px}
+.tag{display:inline-block;margin-top:22px;font:12px var(--mono);color:var(--accent);border:1px solid var(--accent);padding:2px 10px;border-radius:99px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.1;margin:14px 0 10px}h1 b{color:var(--accent)}.lead{color:var(--tx2);font-size:18px;max-width:680px;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:210px 1fr;gap:40px}
+nav.toc{position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;gap:2px;font:13px var(--mono);padding-top:20px}
+nav.toc a{color:var(--tx2);text-decoration:none;padding:4px 10px;border-left:2px solid var(--line)}nav.toc a:hover{color:var(--tx)}nav.toc a.on{color:var(--accent);border-color:var(--accent)}
+section{padding:28px 0;border-top:1px solid var(--line)}
+h2{font:500 12px var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.12em;margin:0 0 4px}
+.st{font-size:28px;font-weight:600;margin:0 0 14px;line-height:1.2}h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 12px}ul,ol{padding-left:22px;margin:0 0 12px}li{margin:4px 0}
+code,kbd{font:13px var(--mono);background:var(--bg3);border:1px solid var(--line);padding:1px 6px;border-radius:4px}kbd{border-bottom-width:2px}
+.note{border-left:3px solid var(--accent-3);background:var(--bg2);padding:10px 14px;border-radius:4px;margin:14px 0}.note.warn{border-color:var(--accent-4)}.note.stop{border-color:var(--accent-2)}
+table.tbl{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:14px}.tbl th,.tbl td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}.tbl th{background:var(--bg2);font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--tx2)}
+details{border:1px solid var(--line);border-radius:6px;padding:8px 14px;margin:8px 0;background:var(--bg2)}summary{cursor:pointer;font-weight:600}
+footer{max-width:1080px;margin:40px auto 0;padding:24px 20px 48px;border-top:1px solid var(--line);color:var(--tx2);font-size:13px}.fb{display:flex;align-items:center;gap:8px;font:600 11px var(--mono);letter-spacing:.14em;margin-bottom:10px;color:var(--tx)}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}nav.toc{display:none}}
+</style></head><body>
+<header class="hero">
+<div class="brand"><span class="cells"><span></span><span></span><span></span><span></span></span>GUAITA <small>notes</small></div>
+<span class="tag">Manual d'ús · v0.7</span>
+<h1>guaita<b>Notes</b></h1>
+<p class="lead">Organitza idees, notes, tasques, fitxers i processos en un llenç continu per llibreta, amb captura ràpida i tauler de tasques. Tot es processa localment al navegador.</p>
+</header>
+<div class="wrap">
+<nav class="toc"><a href="#inici">Primers passos</a><a href="#captura">Captura</a><a href="#llenc">El llenç</a><a href="#singularitats">Singularitats</a><a href="#editors">Editors</a><a href="#tasques">Tasques i processos</a><a href="#vistes">Vistes i cerca</a><a href="#sincronitzacio">Còpies i sincronització</a><a href="#aspecte">Aspecte i idioma</a><a href="#moderna">UI moderna (prova)</a><a href="#dreceres">Dreceres</a><a href="#faq">Preguntes freqüents</a></nav>
+<main>
+<section id="inici"><h2>01 · Començar</h2><div class="st">Primers passos</div>
+<ol class="steps"><li>Obre <code>guaitaNotes.html</code> en un navegador modern. No cal instal·lar res.</li><li>A la pantalla d'inici tria <b>Captura ràpida</b> o <b>Llibreta nova</b>.</li><li>Captura una idea amb <kbd>N</kbd>: va a la <b>Safata</b>, sense haver de decidir on va.</li><li>Prem <b>Col·loca</b> o arrossega-la al llenç. Si té una etiqueta que coincideix amb una singularitat, hi cau a prop.</li><li>Fes-ne una tasca amb <kbd>T</kbd> i fes-la avançar al <b>Kanban</b>.</li></ol>
+<div class="note">Privadesa: les dades es desen a IndexedDB, dins d'aquest navegador. Res no surt de l'ordinador si no actives Dropbox o Whisper.</div>
+<div class="note warn">El navegador pot esborrar les dades si en buides la memòria. Fes <b>Fitxer › Exporta</b> sovint per tenir-ne còpia.</div></section>
+<section id="captura"><h2>02 · Entrada</h2><div class="st">Captura multimodal</div>
+<table class="tbl"><tr><th>Què</th><th>Com</th></tr>
+<tr><td>Text</td><td>Quadre de la dreta i <kbd>Enter</kbd>. Escriu <code>#etiqueta</code> per classificar.</td></tr>
+<tr><td>Veu</td><td><kbd>V</kbd> comença i atura la gravació. Es pot transcriure amb Whisper.</td></tr>
+<tr><td>Enllaç o vídeo de YouTube</td><td><kbd>Ctrl</kbd>+<kbd>V</kbd> amb només la URL. Una URL de YouTube crea un element de vídeo amb l'instant d'inici.</td></tr>
+<tr><td>Imatges i fitxers</td><td>Enganxa'ls, arrossega'ls al llenç o a la safata, o fes servir el botó <b>Fitxer</b>.</td></tr>
+<tr><td>Al llenç directament</td><td>Doble clic en un punt buit per escriure-hi.</td></tr></table>
+<div class="note">Al mòbil s'obre la <b>pantalla de captura</b>: botons grans per escriure, gravar, fer una foto o enganxar. Tot va a la safata.</div></section>
+<section id="llenc"><h2>03 · Espai</h2><div class="st">El llenç continu</div>
+<p>Cada llibreta és un sol espai continu. Les <b>seccions</b> i les <b>pàgines</b> són regions d'aquest territori: dibuixa-les amb l'eina Regió (<kbd>R</kbd>). Una regió dibuixada dins d'una secció és una pàgina.</p>
+<ul><li>L'arbre de l'esquerra mostra llibretes, seccions, pàgines, singularitats i vistes. Clica'n un i la càmera hi vola.</li><li>Zoom semàntic: de lluny es veuen les regions; a mig zoom, els títols; d'a prop, tot el contingut.</li><li>Arrossega el nom d'una regió per moure-la; amb <kbd>Maj</kbd>, s'hi mou el contingut.</li><li>Enllaça dos elements amb l'eina Enllaç (<kbd>L</kbd>).</li><li>Fons del llenç: net, quadrícula o línies, en paper fosc o clar (menú Vista o barra d'icones).</li><li>El minimapa i l'historial de vista (<kbd>Alt</kbd>+<kbd>←</kbd>) t'ajuden a orientar-te.</li></ul></section>
+<section id="singularitats"><h2>04 · Ordre</h2><div class="st">Singularitats</div>
+<p>Una singularitat és un punt del llenç amb un criteri (etiquetes). Es dibuixa amb isolínies, com un topogràfic. Quan col·loques una idea amb aquestes etiquetes, la singularitat l'atrau.</p>
+<div class="note">Un cop col·locats, els elements <b>no es mouen mai sols</b>. Si vols reorganitzar, fes servir <b>Reubica cap a la singularitat</b>. En arrossegar, prem <kbd>Alt</kbd> en deixar anar per evitar l'imant.</div></section>
+<section id="editors"><h2>05 · Contingut</h2><div class="st">Editors per tipus</div>
+<table class="tbl"><tr><th>Tipus</th><th>Editor (panell Propietats)</th></tr>
+<tr><td>Text</td><td>Barra de format: negreta, cursiva, títol, llista, llista de verificació i enllaç. Les caselles es poden marcar a la mateixa fitxa.</td></tr>
+<tr><td>Vídeo</td><td>Instant d'inici i notes amb temps (<code>1:05</code>). Clica una nota per reproduir des d'aquell punt.</td></tr>
+<tr><td>Enllaç</td><td>Títol, descripció i botó per obrir-lo.</td></tr>
+<tr><td>Imatge</td><td>Peu, gir de 90° i obrir a mida completa.</td></tr>
+<tr><td>Veu</td><td>Títol, velocitat de reproducció i transcripció.</td></tr>
+<tr><td>Fitxer</td><td>Obrir, desar i substituir el fitxer.</td></tr>
+<tr><td>Dibuix</td><td>Color i gruix. Dibuixa amb el Llapis (<kbd>D</kbd>); amb un llapis digital es dibuixa sense canviar d'eina. La Goma (<kbd>E</kbd>) esborra dibuixos.</td></tr></table>
+<p>Totes les fitxes tenen etiquetes, un color propi i l'opció de ser tasca.</p></section>
+<section id="tasques"><h2>06 · Feina</h2><div class="st">Tasques i processos</div>
+<p>Qualsevol element pot ser una tasca (<kbd>T</kbd>): estat, data i subtasques. El <b>Kanban</b> mostra els mateixos elements per columnes; moure una targeta canvia l'estat però l'element es queda on era al llenç.</p>
+<ul><li>Columnes configurables: afegir, reanomenar (doble clic), marcar com a «fetes» i eliminar (les tasques passen a la primera).</li><li>Filtres per regió, etiqueta i procés.</li><li><b>Processos</b>: plantilles de passos (Tasques › Plantilles de procés). <b>Inicia un procés</b> (<kbd>P</kbd>) crea les tasques enllaçades en ordre; si la plantilla és seqüencial, cada pas espera que l'anterior estigui fet.</li></ul></section>
+<section id="vistes"><h2>07 · Lectures</h2><div class="st">Vistes i cerca</div>
+<p><kbd>Ctrl</kbd>+<kbd>K</kbd> cerca a totes les llibretes (sense tenir en compte accents). Des de la cerca pots desar el resultat com a <b>vista</b>.</p>
+<p>Una vista és un criteri (text, etiquetes, tipus, estat, llibreta, regió) amb una disposició: <b>grups</b>, <b>kanban</b> o <b>llista</b>. Les vistes són lectures: editar un element des d'una vista l'edita a tot arreu.</p></section>
+<section id="sincronitzacio"><h2>08 · Fitxers</h2><div class="st">Còpies i sincronització</div>
+<ul><li><b>Fitxer › Exporta</b> desa un <code>.gnotes.json</code> amb tot, fitxers inclosos. <b>Importa</b> substitueix el contingut (es pot desfer).</li><li><b>Dropbox</b>: crea una app pròpia a dropbox.com/developers (accés «App folder», permisos de lectura i escriptura de fitxers), afegeix l'adreça de redirecció que mostra el diàleg i enganxa'n l'App key. La fusió es fa element a element: guanya la modificació més recent. Cal obrir l'app des d'una adreça web, no com a fitxer local.</li><li><b>Whisper</b> transcriu la veu en aquest dispositiu. La primera vegada descarrega la biblioteca i el model, només si ho acceptes.</li></ul>
+<div class="note stop">Google Drive encara no està disponible: requereix un script extern de Google que la suite evita.</div></section>
+<section id="aspecte"><h2>09 · Entorn</h2><div class="st">Aspecte i idioma</div>
+<p>Tema de la interfície fosc o clar (botó de sol/lluna o menú Vista). En canviar-lo, el paper del llenç s'hi adapta; després el pots canviar per llibreta. Hi ha versió en català i en anglès (fitxer <code>_EN</code>).</p></section>
+<section id="moderna"><h2>10 · Prova</h2><div class="st">Interfície moderna (prova)</div>
+<p>El fitxer <code>-prova_moderna</code> substitueix els menús en cascada per:</p>
+<ul><li>Una <b>cinta d'eines</b> amb pestanyes: Inici, Insereix, Organitza, Vista i Comparteix.</li><li>Un <b>moll flotant</b> d'eines a la part inferior del llenç.</li><li>Una <b>barra contextual</b> sobre la selecció.</li><li>Un <b>menú radial</b> amb el clic dret, al llenç o sobre un element.</li><li>La <b>paleta</b> <kbd>Ctrl</kbd>+<kbd>K</kbd>, que troba idees i també accions del programa.</li></ul></section>
+<section id="dreceres"><h2>11 · Teclat</h2><div class="st">Dreceres principals</div>
+<table class="tbl"><tr><th>Drecera</th><th>Acció</th><th>Drecera</th><th>Acció</th></tr>
+<tr><td><kbd>N</kbd></td><td>Escriu una idea</td><td><kbd>V</kbd></td><td>Nota de veu</td></tr>
+<tr><td><kbd>T</kbd></td><td>Tasca</td><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Cerca</td></tr>
+<tr><td><kbd>R</kbd> / <kbd>S</kbd> / <kbd>L</kbd></td><td>Regió / Singularitat / Enllaç</td><td><kbd>P</kbd></td><td>Procés</td></tr>
+<tr><td><kbd>D</kbd> / <kbd>E</kbd></td><td>Llapis / Goma</td><td><kbd>H</kbd> o espai</td><td>Mou la vista</td></tr>
+<tr><td><kbd>Maj</kbd>+<kbd>1</kbd></td><td>Ajusta-ho tot</td><td><kbd>Supr</kbd></td><td>Elimina</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Desfés / Refés</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Sincronitza amb Dropbox</td></tr></table></section>
+<section id="faq"><h2>12 · Ajuda</h2><div class="st">Preguntes freqüents</div>
+<details><summary>Per què la idea no ha anat a la singularitat?</summary><p>Comprova que l'etiqueta de l'element coincideix amb les que atrau la singularitat (panell Propietats). Si no coincideix cap, es col·loca al centre de la vista.</p></details>
+<details><summary>Les miniatures de YouTube no es veuen</summary><p>Es carreguen de YouTube; sense connexió no apareixen. guaitaNotes no descarrega vídeos.</p></details>
+<details><summary>Com passo les idees del mòbil a l'ordinador?</summary><p>Amb la sincronització de Dropbox, o exportant i important el fitxer <code>.gnotes.json</code>.</p></details></section>
+</main></div>
+<footer><div class="fb"><span class="cells"><span></span><span></span><span></span><span></span></span>GUAITA · NOTES</div>
+<p>SBS BIM Consulting 2026</p>
+<p>Guaita Apps es distribueix «tal com és», sense cap garantia. Les eines estan pensades desde la recerca i com a suport tècnic i educatiu; la verificació dels resultats i la responsabilitat derivada del seu ús recauen únicament sobre l'usuari final.</p></footer>
+<script>
+const links=[...document.querySelectorAll('nav.toc a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+addEventListener('scroll',()=>{let i=0;secs.forEach((s,k)=>{if(s.getBoundingClientRect().top<140)i=k});links.forEach((a,k)=>a.classList.toggle('on',k===i))},{passive:true});
+</script></body></html>

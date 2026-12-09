@@ -1,0 +1,83 @@
+<!--
+  Guaita Apps - Suite d'eines autònomes per a arquitectura, BIM i documentació.
+  Copyright (c) 2026 Jordi Subirós
+  GNU Affero General Public License v3.0
+  See LICENSE file for details
+-->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>guaitaNotes — User guide</title><link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b0d0c;--bg2:#141817;--bg3:#1e2321;--line:#2a312e;--tx:#e7ece9;--tx2:#a3ada8;--accent:#C6FF00;--accent-2:#FF2ECC;--accent-3:#00E5FF;--accent-4:#FFE500;--sans:'Space Grotesk','IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 var(--sans);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;background:rgba(11,13,12,.92);z-index:-1}
+.brand{display:flex;align-items:center;gap:10px;font:600 14px var(--mono);letter-spacing:.14em}.brand small{color:var(--tx2);font-weight:400;text-transform:lowercase;letter-spacing:.06em}
+.brand .cells,.fb .cells{display:grid;gap:3px}.brand .cells{grid-template-columns:repeat(2,13px)}.fb .cells{grid-template-columns:repeat(2,6px);gap:2px}
+.cells span{border-radius:2px;display:block}.brand .cells span{width:13px;height:13px}.fb .cells span{width:6px;height:6px;border-radius:1px}
+.cells span:nth-child(1){background:var(--accent)}.cells span:nth-child(2){background:var(--accent-2)}.cells span:nth-child(3){background:var(--accent-3)}.cells span:nth-child(4){background:var(--accent-4)}
+header.hero{max-width:1080px;margin:0 auto;padding:56px 20px 24px}
+.tag{display:inline-block;margin-top:22px;font:12px var(--mono);color:var(--accent);border:1px solid var(--accent);padding:2px 10px;border-radius:99px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.1;margin:14px 0 10px}h1 b{color:var(--accent)}.lead{color:var(--tx2);font-size:18px;max-width:680px;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:210px 1fr;gap:40px}
+nav.toc{position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;gap:2px;font:13px var(--mono);padding-top:20px}
+nav.toc a{color:var(--tx2);text-decoration:none;padding:4px 10px;border-left:2px solid var(--line)}nav.toc a:hover{color:var(--tx)}nav.toc a.on{color:var(--accent);border-color:var(--accent)}
+section{padding:28px 0;border-top:1px solid var(--line)}
+h2{font:500 12px var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.12em;margin:0 0 4px}
+.st{font-size:28px;font-weight:600;margin:0 0 14px;line-height:1.2}h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 12px}ul,ol{padding-left:22px;margin:0 0 12px}li{margin:4px 0}
+code,kbd{font:13px var(--mono);background:var(--bg3);border:1px solid var(--line);padding:1px 6px;border-radius:4px}kbd{border-bottom-width:2px}
+.note{border-left:3px solid var(--accent-3);background:var(--bg2);padding:10px 14px;border-radius:4px;margin:14px 0}.note.warn{border-color:var(--accent-4)}.note.stop{border-color:var(--accent-2)}
+table.tbl{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:14px}.tbl th,.tbl td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}.tbl th{background:var(--bg2);font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--tx2)}
+details{border:1px solid var(--line);border-radius:6px;padding:8px 14px;margin:8px 0;background:var(--bg2)}summary{cursor:pointer;font-weight:600}
+footer{max-width:1080px;margin:40px auto 0;padding:24px 20px 48px;border-top:1px solid var(--line);color:var(--tx2);font-size:13px}.fb{display:flex;align-items:center;gap:8px;font:600 11px var(--mono);letter-spacing:.14em;margin-bottom:10px;color:var(--tx)}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}nav.toc{display:none}}
+</style></head><body>
+<header class="hero">
+<div class="brand"><span class="cells"><span></span><span></span><span></span><span></span></span>GUAITA <small>notes</small></div>
+<span class="tag">User guide · v0.7</span>
+<h1>guaita<b>Notes</b></h1>
+<p class="lead">Organise ideas, notes, tasks, files and processes on a continuous canvas per notebook, with quick capture and a task board. Everything is processed locally in the browser.</p>
+</header>
+<div class="wrap">
+<nav class="toc"><a href="#inici">Getting started</a><a href="#captura">Capture</a><a href="#llenc">The canvas</a><a href="#singularitats">Singularities</a><a href="#editors">Editors</a><a href="#tasques">Tasks and processes</a><a href="#vistes">Views and search</a><a href="#sincronitzacio">Backups and sync</a><a href="#aspecte">Look and language</a><a href="#moderna">Modern UI (trial)</a><a href="#dreceres">Shortcuts</a><a href="#faq">FAQ</a></nav>
+<main>
+<section id="inici"><h2>01 · Start</h2><div class="st">Getting started</div>
+<ol class="steps"><li>Open <code>guaitaNotes_EN.html</code> in a modern browser. Nothing to install.</li><li>On the start screen choose <b>Quick capture</b> or <b>New notebook</b>.</li><li>Capture an idea with <kbd>N</kbd>: it goes to the <b>Inbox</b>, no need to decide where.</li><li>Press <b>Place</b> or drag it to the canvas. If a tag matches a singularity, it lands near it.</li><li>Make it a task with <kbd>T</kbd> and move it on the <b>Board</b>.</li></ol>
+<div class="note">Privacy: data is stored in IndexedDB, inside this browser. Nothing leaves the computer unless you enable Dropbox or Whisper.</div>
+<div class="note warn">Clearing browser storage deletes the data. Use <b>File › Export</b> often.</div></section>
+<section id="captura"><h2>02 · Input</h2><div class="st">Multimodal capture</div>
+<table class="tbl"><tr><th>What</th><th>How</th></tr><tr><td>Text</td><td>Right box and <kbd>Enter</kbd>. Type <code>#tag</code> to classify.</td></tr><tr><td>Voice</td><td><kbd>V</kbd> starts and stops recording. Can be transcribed with Whisper.</td></tr><tr><td>Link or YouTube video</td><td><kbd>Ctrl</kbd>+<kbd>V</kbd> with just the URL. A YouTube URL becomes a video element with its start time.</td></tr><tr><td>Images and files</td><td>Paste, drag onto canvas or inbox, or use <b>File</b>.</td></tr><tr><td>Directly on canvas</td><td>Double-click an empty spot.</td></tr></table>
+<div class="note">On phones the <b>capture screen</b> opens: big buttons to write, record, take a photo or paste.</div></section>
+<section id="llenc"><h2>03 · Space</h2><div class="st">The continuous canvas</div>
+<p>Each notebook is one continuous space. <b>Sections</b> and <b>pages</b> are regions of that territory, drawn with the Region tool (<kbd>R</kbd>). A region drawn inside a section is a page.</p>
+<ul><li>The left tree lists notebooks, sections, pages, singularities and views; clicking flies the camera there.</li><li>Semantic zoom: regions from afar, titles at mid zoom, full content up close.</li><li>Drag a region's name to move it; with <kbd>Shift</kbd> its content moves too.</li><li>Link two elements with the Link tool (<kbd>L</kbd>).</li><li>Canvas background: blank, grid or lines, on dark or light paper.</li><li>Minimap and view history (<kbd>Alt</kbd>+<kbd>←</kbd>).</li></ul></section>
+<section id="singularitats"><h2>04 · Order</h2><div class="st">Singularities</div>
+<p>A singularity is a point with a criterion (tags), drawn with contour lines. When you place an idea with those tags, it is attracted.</p>
+<div class="note">Once placed, elements <b>never move on their own</b>. Use <b>Relocate towards singularity</b> to reorganise. Hold <kbd>Alt</kbd> when dropping to avoid the magnet.</div></section>
+<section id="editors"><h2>05 · Content</h2><div class="st">Editors per type</div>
+<table class="tbl"><tr><th>Type</th><th>Editor (Properties panel)</th></tr><tr><td>Text</td><td>Format bar: bold, italic, heading, list, checklist, link. Checkboxes can be ticked on the card.</td></tr><tr><td>Video</td><td>Start time and timed notes (<code>1:05</code>); click a note to play from there.</td></tr><tr><td>Link</td><td>Title, description, open.</td></tr><tr><td>Image</td><td>Caption, rotate 90°, open full size.</td></tr><tr><td>Voice</td><td>Title, playback speed, transcript.</td></tr><tr><td>File</td><td>Open, save, replace.</td></tr><tr><td>Drawing</td><td>Colour and width. Pen <kbd>D</kbd>, eraser <kbd>E</kbd>; a stylus draws without switching tools.</td></tr></table></section>
+<section id="tasques"><h2>06 · Work</h2><div class="st">Tasks and processes</div>
+<p>Any element can be a task (<kbd>T</kbd>) with status, date and subtasks. The <b>Board</b> shows the same elements in columns; moving a card changes status but not its canvas position.</p>
+<ul><li>Columns: add, rename (double-click), mark as done column, delete (tasks move to the first).</li><li>Filters by region, tag and process.</li><li><b>Processes</b>: step templates; <b>Start a process</b> (<kbd>P</kbd>) creates linked tasks in order, and sequential steps wait for the previous one.</li></ul></section>
+<section id="vistes"><h2>07 · Readings</h2><div class="st">Views and search</div>
+<p><kbd>Ctrl</kbd>+<kbd>K</kbd> searches all notebooks (accent-insensitive); results can be saved as a <b>view</b>: a criterion with a <b>groups</b>, <b>board</b> or <b>list</b> layout. Views are readings: editing from a view edits everywhere.</p></section>
+<section id="sincronitzacio"><h2>08 · Files</h2><div class="st">Backups and sync</div>
+<ul><li><b>File › Export</b> saves a <code>.gnotes.json</code> including files; <b>Import</b> replaces content (undoable).</li><li><b>Dropbox</b>: create your own app at dropbox.com/developers (App folder, file read/write permissions), add the redirect address shown, paste the App key. Merging is per element, latest change wins. The app must be opened from a web address.</li><li><b>Whisper</b> transcribes on this device; the library and model download only if you accept.</li></ul>
+<div class="note stop">Google Drive is not available yet: it requires an external Google script the suite avoids.</div></section>
+<section id="aspecte"><h2>09 · Environment</h2><div class="st">Look and language</div><p>Dark or light interface theme (sun/moon button or View menu); canvas paper follows and can be changed per notebook. Catalan and English versions.</p></section>
+<section id="moderna"><h2>10 · Trial</h2><div class="st">Modern interface (trial)</div><p>The <code>-prova_moderna</code> file replaces cascading menus with a tabbed <b>ribbon</b>, a floating <b>tool dock</b>, a <b>context bar</b> over the selection, a <b>radial menu</b> on right-click, and a <kbd>Ctrl</kbd>+<kbd>K</kbd> <b>palette</b> that finds ideas and actions.</p></section>
+<section id="dreceres"><h2>11 · Keyboard</h2><div class="st">Main shortcuts</div>
+<table class="tbl"><tr><th>Shortcut</th><th>Action</th><th>Shortcut</th><th>Action</th></tr><tr><td><kbd>N</kbd></td><td>Write an idea</td><td><kbd>V</kbd></td><td>Voice note</td></tr><tr><td><kbd>T</kbd></td><td>Task</td><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Search</td></tr><tr><td><kbd>R</kbd> / <kbd>S</kbd> / <kbd>L</kbd></td><td>Region / Singularity / Link</td><td><kbd>P</kbd></td><td>Process</td></tr><tr><td><kbd>D</kbd> / <kbd>E</kbd></td><td>Pen / Eraser</td><td><kbd>H</kbd> or space</td><td>Pan</td></tr><tr><td><kbd>Shift</kbd>+<kbd>1</kbd></td><td>Fit all</td><td><kbd>Del</kbd></td><td>Delete</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Undo / Redo</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Sync with Dropbox</td></tr></table></section>
+<section id="faq"><h2>12 · Help</h2><div class="st">FAQ</div>
+<details><summary>Why didn't the idea go to the singularity?</summary><p>Check the element's tags match those the singularity attracts. With no match it is placed at the centre of the view.</p></details>
+<details><summary>YouTube thumbnails don't show</summary><p>They load from YouTube; offline they don't appear. guaitaNotes never downloads videos.</p></details>
+<details><summary>How do I move ideas from phone to computer?</summary><p>With Dropbox sync, or by exporting and importing the <code>.gnotes.json</code> file.</p></details></section>
+</main></div>
+<footer><div class="fb"><span class="cells"><span></span><span></span><span></span><span></span></span>GUAITA · NOTES</div>
+<p>SBS BIM Consulting 2026</p>
+<p>Guaita Apps es distribueix «tal com és», sense cap garantia. Les eines estan pensades desde la recerca i com a suport tècnic i educatiu; la verificació dels resultats i la responsabilitat derivada del seu ús recauen únicament sobre l'usuari final.</p></footer>
+<script>
+const links=[...document.querySelectorAll('nav.toc a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+addEventListener('scroll',()=>{let i=0;secs.forEach((s,k)=>{if(s.getBoundingClientRect().top<140)i=k});links.forEach((a,k)=>a.classList.toggle('on',k===i))},{passive:true});
+</script></body></html>

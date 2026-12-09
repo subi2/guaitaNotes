@@ -98,3 +98,8 @@ if V >= '0.6.0':
     chk(e.evaluate("LANG") == 'en' and 'Inbox' in e.locator('#right').inner_text(), '0.6: versió anglesa')
     chk('Notebooks' in e.locator('#left').inner_text() and e.locator('#menubar').inner_text().startswith('File'), '0.6: menús en anglès')
     e.evaluate("startScreen()"); e.wait_for_timeout(100); e.screenshot(path='out/shot_en.png'); e.close()
+if V >= '0.7.0':
+    ev("""(()=>{const st=JSON.parse(JSON.stringify(S.st));st.regions[0].color='red" onmouseover="window._x=1';st.elements.push(Object.assign(Core.newElement('video',{videoId:"abc'\\\\\\"><img src=x onerror=window._x=2>",inici:0},{x:0,y:0}),{llibretaId:st.llibretes[0].id}));
+      return importText(Core.serialize(st,{}))})(), 0""")
+    pg.wait_for_timeout(100); pg.click('#dlgBox .btn.pri'); pg.wait_for_timeout(300)
+    chk(ev("typeof window._x") == 'undefined' and pg.locator('#tree [onmouseover]').count() == 0, '0.7: dades importades hostils no s\'executen')

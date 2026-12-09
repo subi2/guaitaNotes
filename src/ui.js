@@ -70,17 +70,17 @@ function renderTree() {
   const T = $('tree'), cur = nb(); let h = '';
   for (const n of S.st.llibretes) {
     const open = n.id === cur.id, cnt = S.st.elements.filter(e => e.llibretaId === n.id).length;
-    h += `<div class="tn${open ? ' on' : ''}" data-nb="${n.id}"><span class="tw">${open ? '▾' : '▸'}</span><span class="sw" style="background:${n.color}"></span><span>${esc(n.nom)}</span><span class="cnt">${cnt}</span></div>`;
+    h += `<div class="tn${open ? ' on' : ''}" data-nb="${n.id}"><span class="tw">${open ? '▾' : '▸'}</span><span class="sw" style="background:${esc(n.color)}"></span><span>${esc(n.nom)}</span><span class="cnt">${cnt}</span></div>`;
     if (!open) continue;
     const regs = S.st.regions.filter(r => r.llibretaId === n.id);
     const rec = (pid, lvl) => regs.filter(r => (r.pareId || null) === pid).sort((a, b) => a.forma.y - b.forma.y || a.forma.x - b.forma.x).forEach(r => {
       const c = S.st.elements.filter(e => e.llibretaId === n.id && e.pos && Core.regionAt(S.st, n.id, { x: e.pos.x + 1, y: e.pos.y + 1 }) === r).length;
-      h += `<div class="tn${S.selKind === 'reg' && S.sel.has(r.id) ? ' on' : ''}" data-reg="${r.id}" style="padding-left:${10 + lvl * 14}px"><span class="sw" style="background:${r.color}"></span><span>${esc(r.nom)}</span><span class="cnt">${c || ''}</span></div>`;
+      h += `<div class="tn${S.selKind === 'reg' && S.sel.has(r.id) ? ' on' : ''}" data-reg="${r.id}" style="padding-left:${10 + lvl * 14}px"><span class="sw" style="background:${esc(r.color)}"></span><span>${esc(r.nom)}</span><span class="cnt">${c || ''}</span></div>`;
       rec(r.id, lvl + 1);
     });
     rec(null, 1);
     const sg = S.st.singularitats.filter(s => s.llibretaId === n.id);
-    if (sg.length) { h += '<div class="tlbl" style="padding-left:24px">Singularitats</div>'; sg.forEach(s => h += `<div class="tn sg${S.selKind === 'sing' && S.sel.has(s.id) ? ' on' : ''}" data-sing="${s.id}" style="padding-left:24px"><span class="sw" style="background:${s.color}"></span><span>${esc(s.nom)}</span></div>`); }
+    if (sg.length) { h += '<div class="tlbl" style="padding-left:24px">Singularitats</div>'; sg.forEach(s => h += `<div class="tn sg${S.selKind === 'sing' && S.sel.has(s.id) ? ' on' : ''}" data-sing="${s.id}" style="padding-left:24px"><span class="sw" style="background:${esc(s.color)}"></span><span>${esc(s.nom)}</span></div>`); }
     h += HOOKS.tree.map(f => f(n)).join('');
   }
   T.innerHTML = h;

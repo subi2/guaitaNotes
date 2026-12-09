@@ -17,7 +17,7 @@ guaitaNotes v${VER} — © SBS BiM Consulting, Jordi Subirós
 -->
 <html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0E1116"><title>guaitaNotes v${VER}</title>
-<link rel="icon" href="${icon}" type="image/svg+xml">
+<link rel="icon" href="${icon}" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
 <style>
 ${FONTS}
 ${r('src/style.css')}
@@ -38,3 +38,15 @@ if (fs.existsSync('src/modern.js')) {
 }
 fs.writeFileSync('out/_app.js', js);
 console.log('OK', `out/guaitaNotes_v${VER}.html`, (html.length / 1024 | 0) + ' kB');
+
+// paquet del repo: pagesCAT / pagesENG
+for (const [dir, l] of [['pagesCAT', ''], ['pagesENG', '_EN']]) {
+  fs.mkdirSync(dir, { recursive: true });
+  fs.copyFileSync(`out/guaitaNotes_v${VER}${l}.html`, `${dir}/guaitaNotes${l}.html`);
+  if (fs.existsSync(`out/guaitaNotes_v${VER}-prova_moderna${l}.html`)) fs.copyFileSync(`out/guaitaNotes_v${VER}-prova_moderna${l}.html`, `${dir}/guaitaNotes-prova_moderna${l}.html`);
+  const help = l ? 'docs/help/HLP guaitaNotes-help_EN.html' : 'docs/help/HLP guaitaNotes-ajuda.html';
+  if (fs.existsSync(help)) fs.copyFileSync(help, `${dir}/${help.split('/').pop()}`);
+  fs.writeFileSync(`${dir}/manifest.webmanifest`, JSON.stringify({ name: 'guaitaNotes', short_name: 'guaitaNotes', start_url: `guaitaNotes${l}.html`, display: 'standalone', background_color: '#0E1116', theme_color: '#0E1116', lang: l ? 'en' : 'ca',
+    icons: [{ src: icon, sizes: 'any', type: 'image/svg+xml' }], shortcuts: [{ name: l ? 'Capture' : 'Captura', url: `guaitaNotes${l}.html?captura` }] }, null, 1));
+}
+console.log('OK pagesCAT/ pagesENG/');

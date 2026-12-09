@@ -1,0 +1,22 @@
+{
+ "name": "guaitaNotes",
+ "short_name": "guaitaNotes",
+ "start_url": "guaitaNotes_EN.html",
+ "display": "standalone",
+ "background_color": "#0E1116",
+ "theme_color": "#0E1116",
+ "lang": "en",
+ "icons": [
+  {
+   "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%23111318'/><polygon points='110,250 250,250 250,110 110,170' fill='%23D7F74A'/><polygon points='262,250 402,250 402,170 262,110' fill='%23FF2DCB'/><rect x='110' y='262' width='140' height='140' fill='%2300E5FF'/><rect x='262' y='262' width='140' height='140' fill='%23FFE100'/></svg>",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Capture",
+   "url": "guaitaNotes_EN.html?captura"
+  }
+ ]
+}
