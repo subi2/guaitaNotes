@@ -44,8 +44,8 @@ function renderMenus() {
   const mk = items => items.map(it => {
     if (it === '-') return '<div class="sep"></div>';
     const [label, act, key, chk] = it;
-    if (Array.isArray(act)) return `<div class="mi sub" tabindex="0">${esc(label)}<div class="drop">${mk(act)}</div></div>`;
-    return `<button class="mi${chk !== undefined ? ' chk' + (chk ? ' on' : '') : ''}" data-a="${MI.push(act) - 1}">${esc(label)}${key ? `<span class="k">${key}</span>` : ''}</button>`;
+    if (Array.isArray(act)) return `<div class="mi sub" tabindex="0"><span class="mic">${typeof MENU_ICONS !== 'undefined' && MENU_ICONS[label] ? ico(MENU_ICONS[label]) : ''}</span>${esc(label)}<div class="drop">${mk(act)}</div></div>`;
+    return `<button class="mi${chk !== undefined ? ' chk' + (chk ? ' on' : '') : ''}" data-a="${MI.push(act) - 1}"><span class="mic">${typeof MENU_ICONS !== 'undefined' && MENU_ICONS[label] ? ico(MENU_ICONS[label]) : ''}</span>${esc(label)}${key ? `<span class="k">${key}</span>` : ''}</button>`;
   }).join('');
   const MI = []; MENU_ACTS = MI;
   $('menubar').innerHTML = menuDef().map(([t, items]) => `<div class="menu"><button>${t}</button><div class="drop">${mk(items)}</div></div>`).join('');
@@ -324,9 +324,10 @@ function initKeys() {
 // ---- inici ----
 function seedState() {
   const st = Core.newState(), n = st.llibretes[0];
-  const s = Core.newRegion(n.id, null, 'seccio', 'Comença aquí', { x: -520, y: -300, w: 1040, h: 600 }); st.regions.push(s);
-  const g = Core.newSingularity(n.id, 'Idees', { x: 260, y: 40 }, ['idea']); g.radi = 300; st.singularitats.push(g);
-  const t = Core.newElement('text', { md: 'Benvingut a guaitaNotes.\nPrem N per capturar una idea: va a la safata.\nCol·loca-la al llenç. Les etiquetes #idea cauen a prop de la singularitat «Idees».\nDoble clic al llenç per escriure-hi directament.' }, { x: -480, y: -240 });
+  const en = LANG === 'en'; if (en) n.nom = 'First notebook';
+  const s = Core.newRegion(n.id, null, 'seccio', en ? 'Start here' : 'Comença aquí', { x: -520, y: -300, w: 1040, h: 600 }); st.regions.push(s);
+  const g = Core.newSingularity(n.id, en ? 'Ideas' : 'Idees', { x: 260, y: 40 }, ['idea']); g.radi = 300; st.singularitats.push(g);
+  const t = Core.newElement('text', { md: en ? '## Welcome to guaitaNotes\n- Press N to capture an idea: it goes to the inbox.\n- Place it on the canvas. Ideas tagged #idea land near the «Ideas» singularity.\n- [ ] Double-click the canvas to write directly.' : '## Benvingut a guaitaNotes\n- Prem N per capturar una idea: va a la safata.\n- Col·loca-la al llenç. Les etiquetes #idea cauen a prop de la singularitat «Idees».\n- [ ] Doble clic al llenç per escriure-hi directament.' }, { x: -480, y: -240 });
   t.llibretaId = n.id; t.mida = { w: 330, h: 150 }; st.elements.push(t);
   return st;
 }

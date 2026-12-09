@@ -4,7 +4,7 @@ import sys, glob, os
 from playwright.sync_api import sync_playwright
 VER = sys.argv[1] if len(sys.argv) > 1 else None
 f = f'out/guaitaNotes_v{VER}.html' if VER else sorted(glob.glob('out/guaitaNotes_v*.html'))[-1]
-URL = 'file://' + os.path.abspath(f) + '?app'
+URL = 'file://' + os.path.abspath(f) + '?app&noinici'
 errs, res = [], []
 def chk(c, m): res.append(bool(c)); print(('OK  ' if c else 'FAIL'), m)
 with sync_playwright() as p:

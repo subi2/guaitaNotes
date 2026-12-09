@@ -70,3 +70,31 @@ if V >= '0.5.0':
     ev("setTool('goma')"); pg.locator('#layer .fx.t-tinta').click(); pg.wait_for_timeout(100)
     chk(ev("S.st.elements.filter(e=>e.tipus==='tinta').length") == n0, '0.5: la goma esborra el dibuix')
     ev("setTool('sel')")
+if V >= '0.6.0':
+    chk(pg.locator('#ibar .tb').count() >= 20, '0.6: barra d\'icones amb molts ideogrames')
+    pg.click('#menubar .menu>button >> nth=0'); chk(pg.locator('#menubar .menu.open .mic svg').count() >= 4, '0.6: ideogrames als menús'); pg.keyboard.press('Escape'); ev("closeMenus()")
+    ev("setTheme('clar',true)"); pg.wait_for_timeout(100)
+    chk(ev("document.body.classList.contains('light')") and ev("nb().fons.to") == 'clar', '0.6: tema clar a tota la interfície')
+    ev("setView('llenc');fitAll()"); pg.wait_for_timeout(500); pg.screenshot(path='out/shot_light.png')
+    ev("setTheme('fosc',true)")
+    # markdown i llistes de verificació
+    ev("(()=>{const e=Core.newElement('text',{md:'## Títol\\n- [ ] primer\\n- [x] segon\\n**fort**'},{x:0,y:900});e.llibretaId=nb().id;S.st.elements.push(e);window._md=e;refresh()})()")
+    chk(pg.locator(f'#layer .fx[data-id="{ev("_md.id")}"] .md ul.ck input').count() == 2, '0.6: la nota mostra la llista de verificació')
+    ev("showOnCanvas(_md.id)"); pg.wait_for_timeout(500)
+    pg.locator(f'#layer .fx[data-id="{ev("_md.id")}"] .md ul.ck input').first.click(); pg.wait_for_timeout(100)
+    chk('- [x] primer' in ev("_md.contingut.md"), '0.6: marcar la casella actualitza el text')
+    ev("setSel('el',[_md.id])"); pg.wait_for_timeout(50)
+    chk(pg.locator('#props .etb .ib').count() == 6, '0.6: editor de text amb barra de format')
+    # vídeo amb notes
+    ev("(()=>{const e=Core.newElement('video',{url:'https://youtu.be/dQw4w9WgXcQ',videoId:'dQw4w9WgXcQ',inici:0},{x:400,y:900});e.llibretaId=nb().id;S.st.elements.push(e);window._vd=e;setSel('el',[e.id])})()")
+    pg.fill('#vnT', '1:05'); pg.fill('#vnX', 'punt clau'); pg.press('#vnX', 'Enter'); pg.wait_for_timeout(100)
+    chk(ev("_vd.contingut.notes[0].t") == 65, '0.6: nota de vídeo amb instant')
+    pg.locator('#props [data-ec]').nth(3).click(); chk(ev("_vd.color") == '#FF5E5E', '0.6: color de fitxa')
+    # pantalla d'inici
+    ev("startScreen()"); pg.wait_for_timeout(50); chk(pg.locator('#dlgBox .stc').count() == 8, '0.6: pantalla d\'inici'); pg.keyboard.press('Escape')
+    # versió anglesa
+    e = b.new_page(viewport={'width': 1440, 'height': 880}); e.on('pageerror', lambda x: errs.append(str(x)))
+    e.goto('file://' + os.path.abspath(f.replace('.html', '_EN.html')) + '?app&noinici'); e.wait_for_timeout(800)
+    chk(e.evaluate("LANG") == 'en' and 'Inbox' in e.locator('#right').inner_text(), '0.6: versió anglesa')
+    chk('Notebooks' in e.locator('#left').inner_text() and e.locator('#menubar').inner_text().startswith('File'), '0.6: menús en anglès')
+    e.evaluate("startScreen()"); e.wait_for_timeout(100); e.screenshot(path='out/shot_en.png'); e.close()

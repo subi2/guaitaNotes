@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // guaitaNotes — nucli pur (model, regles d'espai, cerca, import/export)
 // © SBS BiM Consulting, Jordi Subirós
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 const FORMAT = 'guaitaNotes';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -14,7 +14,8 @@ const MIDES = {
 };
 
 function newColumns() {
-  return [{ id: uid(), nom: 'Per fer' }, { id: uid(), nom: 'En curs' }, { id: uid(), nom: 'Fet', fet: true }];
+  const en = typeof GN_LANG !== 'undefined' && GN_LANG === 'en';
+  return [{ id: uid(), nom: en ? 'To do' : 'Per fer' }, { id: uid(), nom: en ? 'In progress' : 'En curs' }, { id: uid(), nom: en ? 'Done' : 'Fet', fet: true }];
 }
 function newNotebook(nom) {
   return { id: uid(), nom: nom || 'Llibreta', color: '#0E7C86', camera: { x: 0, y: 0, z: 1 }, columnes: newColumns(),
