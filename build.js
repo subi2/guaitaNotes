@@ -3,7 +3,7 @@
 const fs = require('fs');
 const r = f => fs.readFileSync(f, 'utf8');
 const VER = r('src/core.js').match(/const VERSION = '([^']+)'/)[1];
-const MODS = ['core', 'db', 'app', 'i18n', 'canvas', 'elements', 'capture', 'kanban', 'proces', 'vistes', 'whisper', 'sync', 'tinta', 'editors', 'look', 'ui'].filter(m => fs.existsSync(`src/${m}.js`));
+const MODS = ['core', 'db', 'app', 'i18n', 'canvas', 'elements', 'capture', 'kanban', 'proces', 'vistes', 'whisper', 'sync', 'tinta', 'editors', 'look', 'modern', 'ui'].filter(m => fs.existsSync(`src/${m}.js`));
 const strip = m => r(`src/${m}.js`).replace(/^if \(typeof module[^\n]*\n?/m, '');
 const js = MODS.map(m => `// ==== ${m}.js ====\n` + (m === 'core' ? `const Core = (() => {\n${strip(m)}\nreturn Core;\n})();` : strip(m))).join('\n');
 const FONTS = [['IBM Plex Sans', 400, 'ibm-plex-sans-latin-400-normal'], ['IBM Plex Sans', 500, 'ibm-plex-sans-latin-500-normal'], ['IBM Plex Sans', 600, 'ibm-plex-sans-latin-600-normal'], ['IBM Plex Mono', 400, 'ibm-plex-mono-latin-400-normal'], ['IBM Plex Mono', 500, 'ibm-plex-mono-latin-500-normal']]
@@ -31,5 +31,10 @@ fs.mkdirSync('out', { recursive: true });
 const withLang = (h, l) => h.replace('<html lang="ca">', `<html lang="${l}">`).replace('// SPDX-License-Identifier: AGPL-3.0-only\n', `// SPDX-License-Identifier: AGPL-3.0-only\nconst GN_LANG = '${l}';\n`);
 fs.writeFileSync(`out/guaitaNotes_v${VER}.html`, withLang(html, 'ca'));
 fs.writeFileSync(`out/guaitaNotes_v${VER}_EN.html`, withLang(html, 'en'));
+if (fs.existsSync('src/modern.js')) {
+  const modern = h => h.replace("const GN_LANG", "const GN_UI = 'moderna';\nconst GN_LANG").replace(/<title>guaitaNotes v([^<]+)<\/title>/, '<title>guaitaNotes v$1 (UI moderna, prova)</title>');
+  fs.writeFileSync(`out/guaitaNotes_v${VER}-prova_moderna.html`, modern(withLang(html, 'ca')));
+  fs.writeFileSync(`out/guaitaNotes_v${VER}-prova_moderna_EN.html`, modern(withLang(html, 'en')));
+}
 fs.writeFileSync('out/_app.js', js);
 console.log('OK', `out/guaitaNotes_v${VER}.html`, (html.length / 1024 | 0) + ' kB');
