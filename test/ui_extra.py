@@ -30,3 +30,25 @@ if V >= '0.3.0':
     chk(pg.locator('#vista .sr').count() >= 1, '0.3: disposició llista')
     pg.screenshot(path='out/shot_vista.png')
     ev("closeVista(_v)"); chk(ev("S.view") == 'llenc', '0.3: tancar la vista torna al llenç')
+if V >= '0.4.0':
+    # Dropbox simulat
+    ev("""(()=>{LS.set('dbx_refresh','r');LS.set('dbx_access','a');LS.set('dbx_exp',String(Date.now()+1e6));
+      const rem=JSON.parse(JSON.stringify(S.st));const e=Core.newElement('text',{md:'des del mòbil'},null);rem.elements.push(e);window._remId=e.id;
+      window._ups=[];window.fetch=async(u,o)=>{const a=JSON.parse(o.headers['Dropbox-API-Arg']||'{}');
+        if(u.includes('/download')){if(a.path==='/estat.gnotes.json')return new Response(Core.serialize(rem,{}),{status:200});return new Response('',{status:409});}
+        if(u.includes('/upload')){_ups.push(a.path);return new Response('{}',{status:200});}
+        return new Response('',{status:404});};})()""")
+    ev("dbxSync()"); pg.wait_for_timeout(400)
+    chk(ev("!!elById(_remId)"), '0.4: la sincronització porta l\'element del mòbil')
+    chk(ev("_ups.includes('/estat.gnotes.json')"), '0.4: puja l\'estat fusionat')
+    chk('Dropbox' in ev("$('stSync').textContent"), '0.4: estat de sincronització a la barra')
+    ev("void dbxDlg()"); pg.wait_for_timeout(50)
+    chk(pg.locator('#dlgBox:has-text("App key")').count() == 1, '0.4: diàleg de Dropbox')
+    pg.keyboard.press('Escape')
+    # Whisper: consentiment abans de descarregar
+    ev("(()=>{const e=Core.newElement('veu',{blobId:'x',durada:3},null);S.st.elements.push(e);window._ve=e;})()")
+    ev("void transcribeEl(_ve)"); pg.wait_for_timeout(50)
+    chk(pg.locator('#dlgBox:has-text("Accepta i descarrega")').count() == 1, '0.4: Whisper demana consentiment')
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(50)
+    chk(not ev("whOpts().acceptat"), '0.4: cancel·lar no accepta ni descarrega')
+    ev("S.st.elements=S.st.elements.filter(e=>e!==_ve);LS.set('dbx_refresh',null);refresh()")

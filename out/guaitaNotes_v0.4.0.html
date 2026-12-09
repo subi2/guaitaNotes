@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<!--
+SPDX-License-Identifier: AGPL-3.0-only
+guaitaNotes v0.4.0 — © SBS BiM Consulting, Jordi Subirós
+-->
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E1116"><title>guaitaNotes v0.4.0</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%23111318'/><polygon points='110,250 250,250 250,110 110,170' fill='%23D7F74A'/><polygon points='262,250 402,250 402,170 262,110' fill='%23FF2DCB'/><rect x='110' y='262' width='140' height='140' fill='%2300E5FF'/><rect x='262' y='262' width='140' height='140' fill='%23FFE100'/></svg>" type="image/svg+xml">
+<style>
+/* SPDX-License-Identifier: AGPL-3.0-only — guaitaNotes © SBS BiM Consulting, Jordi Subirós */
+:root{
+  --ink:#0E1116; --panel:#171B21; --panel-2:#1E232B; --panel-3:#252B34; --line:#2A313B;
+  --txt:#E7EAEE; --dim:#8B939F; --accent:#D6FB41; --accent-ink:#1A2000; --sel:#2A3312;
+  --danger:#FF5E5E; --warn:#FFB546; --lvl:#0E7C86; --grd:#A3157F;
+  --t-text:#8B939F; --t-veu:#FFB546; --t-video:#FF5E5E; --t-enllac:#4FA3D9; --t-fitxer:#B48CE0; --t-imatge:#3FBF9F; --t-tinta:#D6FB41;
+  --sans:'IBM Plex Sans','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Consolas,monospace;
+  font-size:13px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);background:var(--ink);color:var(--txt);display:flex;flex-direction:column;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+input[type=text],input[type=number],input[type=search],input[type=date],select,textarea{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:3px 7px;font-size:12px;min-width:0}
+textarea{resize:vertical;line-height:1.45}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input[type=checkbox]{accent-color:var(--accent)}
+.mono{font-family:var(--mono)}
+.dim{color:var(--dim)}
+.hidden{display:none!important}
+
+/* ---- capçalera i menús en cascada ---- */
+header{height:42px;display:flex;align-items:center;gap:2px;padding:0 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0;position:relative;z-index:100}
+.brand{display:flex;align-items:center;gap:8px;margin-right:6px;font-family:var(--mono);font-weight:600;letter-spacing:.04em}
+.brand svg{width:22px;height:22px;flex:none}
+.brand b{color:var(--accent);font-weight:600}
+.ver{background:none;border:0;color:var(--dim);font-family:var(--mono);font-size:11px;padding:2px 4px;margin-right:6px}
+.ver:hover,.sbs:hover{color:var(--accent)}
+#menubar{display:flex;height:100%}
+.menu{position:relative;height:100%}
+.menu>button{height:100%;padding:0 10px;background:transparent;border:0}
+.menu>button:hover,.menu.open>button{background:var(--panel-3)}
+.drop{display:none;position:absolute;top:100%;left:0;min-width:240px;background:var(--panel);border:1px solid var(--line);border-radius:0 0 8px 8px;padding:4px;box-shadow:0 12px 30px #000a;z-index:200}
+.menu.open>.drop{display:block}
+.mi{position:relative;display:flex;align-items:center;gap:8px;width:100%;height:27px;padding:0 8px;background:transparent;border:0;border-radius:5px;text-align:left;white-space:nowrap}
+.mi:hover{background:var(--panel-3)}
+.mi .k{margin-left:auto;color:var(--dim);font-family:var(--mono);font-size:11px;padding-left:18px}
+.mi.chk::before{content:'';width:10px;height:10px;border:1px solid var(--dim);border-radius:2px;flex:none}
+.mi.chk.on::before{background:var(--accent);border-color:var(--accent)}
+.mi.sub::after{content:'›';margin-left:auto;color:var(--dim)}
+.mi.sub>.drop{top:-5px;left:100%;border-radius:8px}
+.mi.sub:hover>.drop{display:block}
+.sep{height:1px;background:var(--line);margin:4px 6px}
+.hsearch{margin-left:12px;display:flex;align-items:center;gap:8px;height:28px;width:min(280px,26vw);padding:0 10px;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;color:var(--dim);text-align:left}
+.hsearch .k{margin-left:auto;font-family:var(--mono);font-size:11px}
+.sbs{margin-left:auto;background:none;border:0;color:var(--dim);font-family:var(--mono);font-size:11px;white-space:nowrap}
+
+/* ---- cos ---- */
+#main{flex:1;display:flex;min-height:0}
+#toolbar{width:44px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
+.tb{width:34px;height:34px;border:0;border-radius:6px;background:transparent;display:grid;place-items:center;color:var(--txt)}
+.tb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tb:hover{background:var(--panel-3)}
+.tb.on{background:var(--sel);color:var(--accent);box-shadow:inset 0 0 0 1px #D6FB4155}
+.tbsep{width:24px;height:1px;background:var(--line);margin:4px 0}
+
+#left,#right{flex:none;background:var(--panel);display:flex;flex-direction:column;min-height:0}
+#left{width:230px;border-right:1px solid var(--line)}
+#right{width:290px;border-left:1px solid var(--line)}
+.ph{height:32px;display:flex;align-items:center;gap:6px;padding:0 8px 0 12px;border-bottom:1px solid var(--line);color:var(--dim);font-weight:600;flex:none}
+.ph .sp{flex:1}
+.ib{width:24px;height:24px;border:0;background:transparent;border-radius:5px;color:var(--dim);display:grid;place-items:center;font-size:15px;line-height:1}
+.ib:hover{background:var(--panel-3);color:var(--txt)}
+.ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.scroll{overflow:auto;min-height:0}
+
+/* arbre */
+#tree{flex:1;padding:6px 4px}
+.tn{display:flex;align-items:center;gap:6px;height:26px;padding:0 6px;border-radius:5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tn:hover{background:var(--panel-3)}
+.tn.on{background:var(--sel);color:var(--accent)}
+.tn .sw{width:8px;height:8px;border-radius:2px;flex:none}
+.tn .tw{width:12px;color:var(--dim);flex:none;text-align:center}
+.tn .cnt{margin-left:auto;color:var(--dim);font-family:var(--mono);font-size:11px}
+.tn.sg .sw{border-radius:50%}
+.tlbl{color:var(--dim);font-size:11px;padding:10px 8px 3px}
+
+/* panell dret: captura + safata + propietats */
+#cap{padding:10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;flex:none}
+#capText{width:100%;min-height:54px;max-height:160px;font-size:13px}
+.caprow{display:flex;gap:4px}
+.cbtn{flex:1;height:30px;border:1px solid var(--line);background:var(--panel-2);border-radius:6px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--txt);font-size:12px}
+.cbtn:hover{border-color:var(--dim)}
+.cbtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cbtn.rec{border-color:var(--danger);color:var(--danger);background:#2a1416}
+#tray{flex:1 1 40%}
+.ti{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #2A313B88;cursor:grab}
+.ti:hover{background:var(--panel-2)}
+.ti .bar{width:3px;align-self:stretch;border-radius:2px;flex:none}
+.ti .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ti .tt{color:var(--dim);font-family:var(--mono);font-size:10.5px}
+.ti button{border:1px solid var(--line);background:transparent;border-radius:5px;padding:2px 7px;font-size:11.5px;color:var(--txt);flex:none}
+.ti button:hover{border-color:var(--accent);color:var(--accent)}
+.empty{padding:18px 14px;color:var(--dim);line-height:1.5}
+#props{flex:1 1 40%;border-top:1px solid var(--line)}
+.pf{display:grid;grid-template-columns:86px 1fr;gap:6px 8px;align-items:center;padding:10px 12px}
+.pf label{color:var(--dim);font-size:12px}
+.pf .full{grid-column:1/-1}
+.pf .row{display:flex;gap:4px}
+.pf .row>*{flex:1;min-width:0}
+.btn{height:28px;padding:0 10px;border:1px solid var(--line);background:var(--panel-2);border-radius:6px;color:var(--txt);font-size:12px}
+.btn:hover{border-color:var(--dim)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.dng:hover{border-color:var(--danger);color:var(--danger)}
+
+/* ---- escenari ---- */
+#center{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+#tabs{height:32px;display:flex;align-items:flex-end;gap:2px;padding:0 8px;background:var(--panel);border-bottom:1px solid var(--line);flex:none;overflow-x:auto}
+.tab{height:26px;padding:0 12px;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;background:transparent;color:var(--dim);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tab.on{background:var(--ink);color:var(--txt);border-color:var(--line)}
+.tab .x{opacity:.6;font-size:12px}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:default}
+#stage.pan,#stage.panning{cursor:grab}
+#stage.panning{cursor:grabbing}
+#stage.tool-regio,#stage.tool-sing,#stage.tool-enllac,#stage.tool-text{cursor:crosshair}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#layer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#marq{position:absolute;border:1px dashed var(--accent);background:#D6FB4110;pointer-events:none}
+#mini{position:absolute;right:12px;bottom:12px;width:180px;height:120px;background:#171B21e6;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+#hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 12px;color:var(--dim);font-size:12px;pointer-events:none}
+
+/* ---- fitxes ---- */
+.fx{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:4px;color:var(--txt);display:flex;flex-direction:column;overflow:hidden;font-size:13px;line-height:1.45}
+.fx>.bar{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--t-text)}
+.fx.t-veu>.bar{background:var(--t-veu)} .fx.t-video>.bar{background:var(--t-video)} .fx.t-enllac>.bar{background:var(--t-enllac)}
+.fx.t-fitxer>.bar{background:var(--t-fitxer)} .fx.t-imatge>.bar{background:var(--t-imatge)} .fx.t-tinta>.bar{background:var(--t-tinta)}
+.fx .hd{display:flex;align-items:center;gap:6px;padding:5px 8px 3px 11px;color:var(--dim);font-size:11px;font-family:var(--mono);flex:none;min-height:22px}
+.fx .hd .tg{color:var(--txt);opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx .st{margin-left:auto;padding:0 6px;border-radius:3px;background:var(--panel-3);color:var(--txt);font-size:10.5px;white-space:nowrap}
+.fx .st.done{background:var(--sel);color:var(--accent)}
+.fx .bd{padding:0 10px 8px 11px;flex:1;min-height:0;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+.fx .bd[contenteditable=true]{outline:none;background:var(--panel-2);user-select:text;cursor:text;overflow:auto}
+.fx.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.fx.hit{box-shadow:0 0 0 2px var(--warn)}
+.fx audio{width:100%;height:30px;margin-top:2px}
+.fx .vthumb{position:relative;width:100%;height:100%;background:#000 center/cover no-repeat;border-radius:2px;cursor:pointer}
+.fx .vthumb::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;transform:translate(-40%,-50%);opacity:.9}
+.fx iframe{width:100%;height:100%;border:0}
+.fx img.im{width:100%;height:100%;object-fit:contain;display:block}
+.fx a{color:var(--t-enllac)}
+.fx .host{color:var(--dim);font-family:var(--mono);font-size:11px}
+.fx .rz{position:absolute;right:0;bottom:0;width:12px;height:12px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--line) 50%)}
+.fx .tr{color:var(--dim);font-size:12px;margin-top:3px}
+/* zoom semàntic */
+#layer.z-mid .fx .bd>*:not(.ttl){display:none}
+#layer.z-mid .fx .bd{white-space:nowrap;text-overflow:ellipsis}
+#layer.z-far .fx{border-radius:2px}
+#layer.z-far .fx>*:not(.bar){visibility:hidden}
+/* to clar */
+#stage.clar .fx{background:#fff;color:#1b1f24;border-color:#c9ced5}
+#stage.clar .fx .hd{color:#6b7480}
+#stage.clar .fx .hd .tg{color:#1b1f24}
+#stage.clar .fx .st{background:#e9ecef;color:#1b1f24}
+#stage.clar .fx.sel{border-color:#6a8a00;box-shadow:0 0 0 1px #6a8a00}
+#stage.clar .fx .bd[contenteditable=true]{background:#f3f5f7}
+#stage.clar #mini{background:#ffffffe6;border-color:#c9ced5}
+
+/* ---- kanban ---- */
+#kanban,#vista{flex:1;overflow:auto;display:flex;gap:12px;padding:14px;align-items:flex-start}
+#kbar,#vbar{display:flex;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex:none;flex-wrap:wrap}
+.col{width:272px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;max-height:100%}
+.col .ch{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:600}
+.col .ch .n{color:var(--dim);font-family:var(--mono);font-size:11px;font-weight:400}
+.col .ch .sp{flex:1}
+.col .cl{padding:8px;display:flex;flex-direction:column;gap:6px;min-height:40px;overflow:auto}
+.col.over{border-color:var(--accent)}
+.card{position:relative!important;width:auto!important;height:auto!important;cursor:grab}
+.card .bd{max-height:92px}
+.card .cf{display:flex;gap:6px;align-items:center;padding:0 10px 7px 11px;color:var(--dim);font-size:11px;font-family:var(--mono)}
+.card .cf button{margin-left:auto;border:0;background:none;color:var(--dim);font-size:11px;text-decoration:underline}
+.card .cf button:hover{color:var(--accent)}
+.card.ghost{opacity:.4}
+.drophere{height:3px;background:var(--accent);border-radius:2px}
+.addcol{width:200px;flex:none;height:38px}
+
+/* ---- diàlegs ---- */
+#dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:500}
+#dlg .box{width:min(520px,94vw);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 20px 50px #000c}
+#dlg h3{font-size:14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+#dlg .db{padding:14px 16px;display:flex;flex-direction:column;gap:10px;line-height:1.5}
+#dlg .df{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+#dlg p{color:var(--txt)}
+#dlg .note{color:var(--dim);font-size:12px}
+#sres{max-height:52vh;overflow:auto;display:flex;flex-direction:column}
+.sr{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:5px;cursor:pointer}
+.sr:hover,.sr.on{background:var(--panel-3)}
+.sr .bar{width:3px;height:22px;border-radius:2px;flex:none}
+.sr .w{color:var(--dim);font-size:11px;font-family:var(--mono);margin-left:auto;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:var(--panel-3);border:1px solid var(--line);border-radius:6px;padding:7px 14px;z-index:600;pointer-events:none;transition:opacity .2s}
+
+/* ---- barra d'estat ---- */
+footer{height:24px;display:flex;align-items:center;gap:16px;padding:0 10px;background:var(--panel);border-top:1px solid var(--line);color:var(--dim);font-family:var(--mono);font-size:11px;flex:none}
+footer .sp{flex:1}
+
+/* ---- captura mòbil ---- */
+#capt{position:fixed;inset:0;background:var(--ink);z-index:400;display:flex;flex-direction:column;padding:16px;gap:12px}
+#capt .top{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:600}
+#capt .top button{margin-left:auto}
+#capt textarea{flex:1;min-height:120px;font-size:17px;padding:12px}
+#capt .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#capt .big{height:64px;font-size:16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--txt);display:flex;align-items:center;justify-content:center;gap:10px}
+#capt .big svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#capt .big.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+#capt .big.rec{border-color:var(--danger);color:var(--danger)}
+#capt .cnt{color:var(--dim);font-size:13px;text-align:center}
+
+@media (max-width:900px){#right{width:250px}#left{width:190px}}
+@media (max-width:700px){#left,#right{position:absolute;top:0;bottom:0;z-index:50;box-shadow:0 0 30px #000a}#left{left:44px}#right{right:0}#left.closed,#right.closed{display:none}.hsearch{display:none}#menubar .menu>button{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+</style></head><body>
+<header>
+  <div class="brand" title="guaitaNotes"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#111318"/><polygon points="110,250 250,250 250,110 110,170" fill="#D7F74A"/><polygon points="262,250 402,250 402,170 262,110" fill="#FF2DCB"/><rect x="110" y="262" width="140" height="140" fill="#00E5FF"/><rect x="262" y="262" width="140" height="140" fill="#FFE100"/></svg><span>guaita<b>Notes</b></span></div>
+  <button class="ver" id="verBtn" title="Quant a guaitaNotes"></button>
+  <nav id="menubar"></nav>
+  <button class="hsearch" id="searchBtn"><span>Cerca a totes les llibretes</span><span class="k">Ctrl+K</span></button>
+  <button class="sbs" id="sbsBtn">SBS BiM Consulting</button>
+</header>
+<div id="main">
+  <div id="toolbar"></div>
+  <aside id="left">
+    <div class="ph">Llibretes<span class="sp"></span><button class="ib" id="addNb" title="Llibreta nova">+</button></div>
+    <div id="tree" class="scroll"></div>
+  </aside>
+  <section id="center">
+    <div id="tabs"></div>
+    <div id="stage"><canvas id="cv"></canvas><div id="layer"></div><canvas id="mini" width="180" height="120" title="Minimapa: clica per anar-hi"></canvas><div id="hint" class="hidden"></div></div>
+    <div id="kwrap" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:0"><div id="kbar"></div><div id="kanban"></div></div>
+    <div id="vwrap" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:0"><div id="vbar"></div><div id="vista"></div></div>
+  </section>
+  <aside id="right">
+    <div id="cap">
+      <textarea id="capText" placeholder="Escriu una idea o enganxa un enllaç. Enter desa, Maj+Enter fa un salt de línia."></textarea>
+      <div class="caprow">
+        <button class="cbtn" id="capSave" title="Desa a la safata (Enter)"></button>
+        <button class="cbtn" id="capVoice" title="Nota de veu (V)"></button>
+        <button class="cbtn" id="capFile" title="Afegeix fitxers"></button>
+      </div>
+      <input type="file" id="fileIn" multiple class="hidden">
+    </div>
+    <div class="ph">Safata<span class="dim mono" id="trayN"></span><span class="sp"></span><button class="ib" id="placeAll" title="Col·loca-ho tot a la llibreta actual"></button></div>
+    <div id="tray" class="scroll"></div>
+    <div id="props" class="scroll"></div>
+  </aside>
+</div>
+<footer><span id="stZoom"></span><span id="stReg"></span><span id="stCount"></span><span class="sp"></span><span id="stSync"></span><span>AGPL-3.0 · SBS BiM Consulting, Jordi Subirós</span></footer>
+<div id="capt" class="hidden"></div>
+<div id="dlg" class="hidden"><div class="box" id="dlgBox"></div></div>
+<div id="toast" style="opacity:0"></div>
+
+<script>
+// SPDX-License-Identifier: AGPL-3.0-only
+// ==== core.js ====
+const Core = (() => {
+// SPDX-License-Identifier: AGPL-3.0-only
+// guaitaNotes — nucli pur (model, regles d'espai, cerca, import/export)
+// © SBS BiM Consulting, Jordi Subirós
+const VERSION = '0.4.0';
+const FORMAT = 'guaitaNotes';
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const now = () => Date.now();
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const MIDES = {
+  text: { w: 220, h: 96 }, veu: { w: 230, h: 70 }, video: { w: 320, h: 214 }, enllac: { w: 240, h: 70 },
+  fitxer: { w: 230, h: 70 }, imatge: { w: 260, h: 180 }, tinta: { w: 100, h: 100 }
+};
+
+function newColumns() {
+  return [{ id: uid(), nom: 'Per fer' }, { id: uid(), nom: 'En curs' }, { id: uid(), nom: 'Fet', fet: true }];
+}
+function newNotebook(nom) {
+  return { id: uid(), nom: nom || 'Llibreta', color: '#0E7C86', camera: { x: 0, y: 0, z: 1 }, columnes: newColumns(),
+    fons: { patro: 'net', to: 'fosc' }, creada: now(), modificada: now() };
+}
+function newState() {
+  return { format: FORMAT, versio: VERSION, llibretes: [newNotebook('Primera llibreta')], regions: [], singularitats: [],
+    elements: [], enllacos: [], plantilles: [], vistes: [], esborrats: [], opcions: {} };
+}
+function newElement(tipus, contingut, pos) {
+  const m = MIDES[tipus] || MIDES.text;
+  return { id: uid(), llibretaId: null, tipus, pos: pos ? { x: pos.x, y: pos.y } : null, mida: { w: m.w, h: m.h },
+    contingut: contingut || {}, etiquetes: [], tasca: null, creat: now(), modificat: now() };
+}
+function newRegion(llibretaId, pareId, tipus, nom, r) {
+  return { id: uid(), llibretaId, pareId: pareId || null, tipus, nom, color: tipus === 'seccio' ? '#0E7C86' : '#5B6B7D',
+    forma: { tipus: 'rect', x: r.x, y: r.y, w: r.w, h: r.h }, ordre: now(), modificat: now() };
+}
+function newSingularity(llibretaId, nom, pos, etiquetes) {
+  return { id: uid(), llibretaId, nom, pos: { x: pos.x, y: pos.y }, radi: 420, intensitat: 1,
+    criteri: { etiquetes: (etiquetes || []).map(norm), tipus: [] }, color: '#A3157F', modificat: now() };
+}
+
+// ---- YouTube i enganxat ----
+function parseT(t) {
+  if (!t) return 0;
+  if (/^\d+$/.test(t)) return +t;
+  const m = String(t).match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
+  return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+}
+function ytParse(str) {
+  const s = String(str || '').trim();
+  if (/\s/.test(s)) return null;
+  let u; try { u = new URL(s); } catch (e) { return null; }
+  const h = u.hostname.replace(/^www\.|^m\./, '');
+  let id = null;
+  if (h === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+  else if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
+    if (u.pathname === '/watch') id = u.searchParams.get('v');
+    else { const m = u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/); if (m) id = m[1]; }
+  }
+  if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
+  return { id, start: parseT(u.searchParams.get('t') || u.searchParams.get('start')) };
+}
+function isUrl(s) { if (/\s/.test(s)) return false; try { const u = new URL(s); return /^https?:$/.test(u.protocol); } catch (e) { return false; } }
+function classifyPaste(text) {
+  const s = String(text || '').trim();
+  const yt = ytParse(s);
+  if (yt) return { tipus: 'video', contingut: { url: s, videoId: yt.id, inici: yt.start, titol: '' } };
+  if (isUrl(s)) return { tipus: 'enllac', contingut: { url: s, titol: '' } };
+  return { tipus: 'text', contingut: { md: s } };
+}
+
+// ---- espai ----
+function rectOf(o) { return o.forma ? o.forma : { x: o.pos.x, y: o.pos.y, w: o.mida.w, h: o.mida.h }; }
+function regionContains(r, p) { const f = r.forma; return p.x >= f.x && p.x <= f.x + f.w && p.y >= f.y && p.y <= f.y + f.h; }
+function regionDepth(st, r) { let d = 0, c = r; while (c && c.pareId && d < 50) { c = st.regions.find(x => x.id === c.pareId); d++; } return d; }
+function regionAt(st, nbId, p) {
+  let best = null, bd = -1;
+  for (const r of st.regions) if (r.llibretaId === nbId && regionContains(r, p)) { const d = regionDepth(st, r); if (d > bd) { bd = d; best = r; } }
+  return best;
+}
+function overlaps(a, b, gap) { gap = gap || 0; return a.x < b.x + b.w + gap && a.x + a.w + gap > b.x && a.y < b.y + b.h + gap && a.y + a.h + gap > b.y; }
+function freeSpotNear(st, nbId, c, size) {
+  const occ = st.elements.filter(e => e.llibretaId === nbId && e.pos).map(rectOf);
+  const step = 24;
+  for (let i = 0; i < 4000; i++) {
+    const a = i * 0.5, r = step * a / (2 * Math.PI) * 2.2;
+    const cand = { x: Math.round(c.x + r * Math.cos(a) - size.w / 2), y: Math.round(c.y + r * Math.sin(a) - size.h / 2), w: size.w, h: size.h };
+    if (!occ.some(o => overlaps(cand, o, 12))) return { x: cand.x, y: cand.y };
+  }
+  return { x: c.x, y: c.y };
+}
+function matchCriteria(el, crit) {
+  if (!crit) return true;
+  const tags = (el.etiquetes || []).map(norm);
+  if (crit.etiquetes && crit.etiquetes.length && !crit.etiquetes.some(t => tags.includes(norm(t)))) return false;
+  if (crit.tipus && crit.tipus.length && !crit.tipus.includes(el.tipus)) return false;
+  if (crit.estat && crit.estat.length && !(el.tasca && crit.estat.includes(el.tasca.estat))) return false;
+  if (crit.q && !norm(textOf(el)).includes(norm(crit.q))) return false;
+  return true;
+}
+function bestSingularity(st, el) {
+  const nbId = el.llibretaId;
+  const tags = (el.etiquetes || []).map(norm);
+  let best = null, score = 0;
+  for (const s of st.singularitats) {
+    if (nbId && s.llibretaId !== nbId) continue;
+    const sc = s.criteri.etiquetes.filter(t => tags.includes(t)).length + (s.criteri.tipus.includes(el.tipus) ? 0.5 : 0);
+    if (sc > score) { score = sc; best = s; }
+  }
+  return best;
+}
+function magnetPull(st, el, p) {
+  const s = bestSingularity(st, el);
+  if (!s) return { x: p.x, y: p.y };
+  const dx = p.x - s.pos.x, dy = p.y - s.pos.y, d = Math.hypot(dx, dy);
+  if (d > s.radi || d < 1) return { x: p.x, y: p.y };
+  const k = 0.35 * s.intensitat * (1 - d / s.radi);
+  return { x: Math.round(p.x - dx * k), y: Math.round(p.y - dy * k) };
+}
+function isoField(sings, x, y) {
+  let v = 0;
+  for (const s of sings) { const d2 = ((x - s.pos.x) ** 2 + (y - s.pos.y) ** 2) / (s.radi * s.radi); v += s.intensitat * Math.exp(-d2 * 2.2); }
+  return v;
+}
+
+// ---- tasques ----
+function makeTask(el, nb) { if (!el.tasca) el.tasca = { estat: nb.columnes[0].id, data: null, ordre: now(), subtasques: [], procesId: null, pas: null }; el.modificat = now(); return el; }
+function columnTasks(st, nb, colId) {
+  return st.elements.filter(e => e.tasca && e.llibretaId === nb.id && e.tasca.estat === colId).sort((a, b) => a.tasca.ordre - b.tasca.ordre);
+}
+function setTaskState(st, el, colId, idx) {
+  const nb = st.llibretes.find(n => n.id === el.llibretaId) || st.llibretes[0];
+  const list = columnTasks(st, nb, colId).filter(e => e !== el);
+  idx = Math.max(0, Math.min(idx == null ? list.length : idx, list.length));
+  list.splice(idx, 0, el);
+  list.forEach((e, i) => { e.tasca.ordre = i; });
+  el.tasca.estat = colId; el.modificat = now();
+}
+function removeColumn(st, nb, colId) {
+  if (nb.columnes.length <= 1) return false;
+  nb.columnes = nb.columnes.filter(c => c.id !== colId);
+  for (const e of st.elements) if (e.tasca && e.llibretaId === nb.id && e.tasca.estat === colId) { e.tasca.estat = nb.columnes[0].id; e.modificat = now(); }
+  return true;
+}
+
+// ---- processos (0.2) ----
+function newTemplate(nom, passos, sequencial) {
+  return { id: uid(), nom, sequencial: sequencial !== false, passos: passos.map(t => typeof t === 'string' ? { text: t, etiquetes: [] } : t), modificat: now() };
+}
+function startProcess(st, nbId, tpl, p) {
+  const nb = st.llibretes.find(n => n.id === nbId), pid = uid(), els = [];
+  tpl.passos.forEach((ps, i) => {
+    const e = newElement('text', { md: ps.text }, { x: Math.round(p.x + i * 260), y: Math.round(p.y) });
+    e.llibretaId = nbId; e.etiquetes = [...(ps.etiquetes || [])];
+    makeTask(e, nb); e.tasca.procesId = pid; e.tasca.pas = i + 1; e.tasca.proces = tpl.nom; e.tasca.sequencial = tpl.sequencial; e.tasca.ordre = i;
+    st.elements.push(e); els.push(e);
+    if (i) st.enllacos.push({ id: uid(), origen: els[i - 1].id, desti: e.id, tipus: 'sequencia', modificat: now() });
+  });
+  return els;
+}
+function blocked(st, el) {
+  const t = el.tasca; if (!t || !t.procesId || !t.sequencial || t.pas <= 1) return false;
+  const nb = st.llibretes.find(n => n.id === el.llibretaId); if (!nb) return false;
+  const prev = st.elements.find(e => e.tasca && e.tasca.procesId === t.procesId && e.tasca.pas === t.pas - 1);
+  if (!prev) return false;
+  const c = nb.columnes.find(c => c.id === prev.tasca.estat);
+  return !(c && c.fet);
+}
+
+// ---- vistes (0.3) ----
+function newVista(nom, criteri, disposicio, agruparPer) {
+  return { id: uid(), nom, criteri: Object.assign({ q: '', etiquetes: [], tipus: [], estat: [], regio: '', llibreta: '' }, criteri || {}),
+    disposicio: disposicio || 'grups', agruparPer: agruparPer || 'etiqueta', oberta: true, modificat: now() };
+}
+function filterVista(st, v) {
+  const c = v.criteri;
+  return st.elements.filter(e => {
+    if (c.llibreta && e.llibretaId !== c.llibreta) return false;
+    if (c.regio) { const r = st.regions.find(x => x.id === c.regio); if (!r || !e.pos || e.llibretaId !== r.llibretaId || !regionContains(r, { x: e.pos.x + 1, y: e.pos.y + 1 })) return false; }
+    if (c.estat && c.estat.length) { if (!e.tasca) return false; const nb = st.llibretes.find(n => n.id === e.llibretaId) || st.llibretes[0]; const col = nb.columnes.find(k => k.id === e.tasca.estat);
+      const key = !col ? '' : col.fet ? 'fet' : nb.columnes.indexOf(col) === 0 ? 'pendent' : 'en-curs'; if (!c.estat.includes(key)) return false; }
+    return matchCriteria(e, { etiquetes: c.etiquetes, tipus: c.tipus, q: c.q });
+  });
+}
+function groupBy(st, els, camp) {
+  const m = new Map(), add = (k, e) => { if (!m.has(k)) m.set(k, []); m.get(k).push(e); };
+  for (const e of els) {
+    if (camp === 'etiqueta') { if (e.etiquetes && e.etiquetes.length) e.etiquetes.forEach(t => add(t, e)); else add('(sense etiqueta)', e); }
+    else if (camp === 'tipus') add(e.tipus, e);
+    else if (camp === 'estat') { if (!e.tasca) add('(no és tasca)', e); else { const nb = st.llibretes.find(n => n.id === e.llibretaId) || st.llibretes[0]; const col = nb.columnes.find(k => k.id === e.tasca.estat); add(col ? col.nom : '?', e); } }
+    else if (camp === 'regio') { const r = e.pos ? regionAt(st, e.llibretaId, { x: e.pos.x + 1, y: e.pos.y + 1 }) : null; add(r ? r.nom : e.pos ? '(fora de regions)' : '(safata)', e); }
+    else if (camp === 'llibreta') { const nb = st.llibretes.find(n => n.id === e.llibretaId); add(nb ? nb.nom : '(safata)', e); }
+    else add('', e);
+  }
+  return m;
+}
+
+// ---- sincronització (0.4): fusió per entitat, l'última modificació guanya ----
+function mergeStates(L, R) {
+  const tombs = new Map();
+  for (const t of [...(L.esborrats || []), ...(R.esborrats || [])]) if (!tombs.has(t.id) || tombs.get(t.id) < t.t) tombs.set(t.id, t.t);
+  const stamp = o => o.modificat || o.modificada || 0;
+  const mergeArr = (a, b) => {
+    const m = new Map();
+    for (const o of [...(a || []), ...(b || [])]) { const cur = m.get(o.id); if (!cur || stamp(o) > stamp(cur)) m.set(o.id, o); }
+    return [...m.values()].filter(o => !(tombs.has(o.id) && tombs.get(o.id) >= stamp(o)));
+  };
+  const out = JSON.parse(JSON.stringify(L));
+  for (const k of ['llibretes', 'regions', 'singularitats', 'elements', 'enllacos', 'plantilles', 'vistes']) out[k] = JSON.parse(JSON.stringify(mergeArr(L[k], R[k])));
+  if (!out.llibretes.length) out.llibretes = [newNotebook('Llibreta')];
+  const ids = new Set(out.elements.map(e => e.id));
+  out.enllacos = out.enllacos.filter(l => ids.has(l.origen) && ids.has(l.desti));
+  const cut = now() - 90 * 864e5;
+  out.esborrats = [...tombs.entries()].filter(([, t]) => t > cut).map(([id, t]) => ({ id, t }));
+  out.opcions = Object.assign({}, R.opcions || {}, L.opcions || {});
+  return out;
+}
+
+// ---- cerca ----
+function textOf(el) {
+  const c = el.contingut || {};
+  return [c.md, c.titol, c.url, c.nom, c.transcripcio, (el.etiquetes || []).join(' ')].filter(Boolean).join(' ');
+}
+function search(st, q) {
+  const n = norm(q).trim(); if (!n) return [];
+  const words = n.split(/\s+/);
+  return st.elements.filter(e => { const t = norm(textOf(e)); return words.every(w => t.includes(w)); });
+}
+
+// ---- import / export ----
+function serialize(st, blobs) { return JSON.stringify({ format: FORMAT, versio: VERSION, desat: new Date().toISOString(), state: st, blobs: blobs || {} }); }
+function parseImport(str) {
+  let o; try { o = JSON.parse(str); } catch (e) { throw new Error('format: no és JSON'); }
+  if (!o || o.format !== FORMAT || !o.state || !Array.isArray(o.state.llibretes) || !Array.isArray(o.state.elements)) throw new Error('format: no és un fitxer de guaitaNotes');
+  const s = o.state;
+  for (const k of ['regions', 'singularitats', 'enllacos', 'plantilles', 'vistes', 'esborrats']) if (!Array.isArray(s[k])) s[k] = [];
+  if (!s.opcions) s.opcions = {};
+  return { state: s, blobs: o.blobs || {} };
+}
+
+const Core = { VERSION, FORMAT, uid, norm, MIDES, newState, newNotebook, newElement, newRegion, newSingularity, newColumns,
+  ytParse, classifyPaste, isUrl, rectOf, regionContains, regionAt, overlaps, freeSpotNear, matchCriteria, bestSingularity,
+  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked, newVista, filterVista, groupBy, mergeStates };
+
+return Core;
+})();
+// ==== db.js ====
+// ---- persistència: IndexedDB (estat + blobs), amb reserva en memòria ----
+const DB = (() => {
+  let db = null, mem = { kv: new Map(), blobs: new Map() }, timer = null;
+  function open() {
+    return new Promise(res => {
+      try {
+        const rq = indexedDB.open('guaitaNotes', 1);
+        rq.onupgradeneeded = () => { const d = rq.result; d.createObjectStore('kv'); d.createObjectStore('blobs'); };
+        rq.onsuccess = () => { db = rq.result; res(true); };
+        rq.onerror = () => res(false);
+      } catch (e) { res(false); }
+    });
+  }
+  function tx(store, mode, fn) {
+    if (!db) return Promise.resolve(fn(null));
+    return new Promise((res, rej) => {
+      const t = db.transaction(store, mode), s = t.objectStore(store); let out;
+      const r = fn(s); if (r && 'onsuccess' in r) r.onsuccess = () => { out = r.result; };
+      t.oncomplete = () => res(out); t.onerror = () => rej(t.error);
+    });
+  }
+  async function load() { if (!db) return mem.kv.get('state') || null; return tx('kv', 'readonly', s => s.get('state')); }
+  async function saveNow(st) { const j = JSON.stringify(st); if (!db) { mem.kv.set('state', j); return; } await tx('kv', 'readwrite', s => s.put(j, 'state')); }
+  function save(st) { clearTimeout(timer); timer = setTimeout(() => saveNow(st).catch(e => toast('No s\'ha pogut desar: ' + e.message)), 400); }
+  async function blobPut(blob, id) { id = id || Core.uid(); if (!db) mem.blobs.set(id, blob); else await tx('blobs', 'readwrite', s => s.put(blob, id)); return id; }
+  async function blobGet(id) { if (!db) return mem.blobs.get(id) || null; return (await tx('blobs', 'readonly', s => s.get(id))) || null; }
+  async function blobDel(id) { if (!db) mem.blobs.delete(id); else await tx('blobs', 'readwrite', s => s.delete(id)); }
+  async function blobKeys() { if (!db) return [...mem.blobs.keys()]; return tx('blobs', 'readonly', s => s.getAllKeys()); }
+  return { open, load, save, saveNow, blobPut, blobGet, blobDel, blobKeys };
+})();
+const blobURLs = new Map();
+async function blobURL(id) {
+  if (!id) return '';
+  if (blobURLs.has(id)) return blobURLs.get(id);
+  const b = await DB.blobGet(id); if (!b) return '';
+  const u = URL.createObjectURL(b); blobURLs.set(id, u); return u;
+}
+function b64FromBlob(b) { return new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); }
+async function blobFromB64(d) { return (await fetch(d)).blob(); }
+
+// ==== app.js ====
+// ---- estat de l'aplicació, desfer/refer, utilitats ----
+const VERSION = Core.VERSION;
+const EXTRA_TOOLS = [];
+const HOOKS = { menus: [], init: [], migrate: [], tree: [], keys: [], keysHelp: [], legal: [] };
+const $ = id => document.getElementById(id);
+const S = { st: null, nbId: null, tool: 'sel', sel: new Set(), selKind: null, undo: [], redo: [], view: 'llenc',
+  space: false, camHist: [], camFut: [], editing: null, linkFrom: null };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function nb() { return S.st.llibretes.find(n => n.id === S.nbId) || S.st.llibretes[0]; }
+function elById(id) { return S.st.elements.find(e => e.id === id); }
+function regById(id) { return S.st.regions.find(r => r.id === id); }
+function singById(id) { return S.st.singularitats.find(s => s.id === id); }
+function nbEls() { const id = nb().id; return S.st.elements.filter(e => e.llibretaId === id && e.pos); }
+function trayEls() { return S.st.elements.filter(e => !e.pos); }
+function selected() { return [...S.sel].map(id => S.selKind === 'reg' ? regById(id) : S.selKind === 'sing' ? singById(id) : elById(id)).filter(Boolean); }
+
+function mutate(fn, keepSel) {
+  S.undo.push(JSON.stringify(S.st)); if (S.undo.length > 50) S.undo.shift(); S.redo = [];
+  const r = fn();
+  nb().modificada = Date.now();
+  persist(); if (!keepSel) pruneSel(); refresh();
+  return r;
+}
+function persist() { DB.save(S.st); }
+function undo() { if (!S.undo.length) return toast('No hi ha res per desfer'); S.redo.push(JSON.stringify(S.st)); S.st = JSON.parse(S.undo.pop()); afterLoad(); toast('Desfet'); }
+function redo() { if (!S.redo.length) return toast('No hi ha res per refer'); S.undo.push(JSON.stringify(S.st)); S.st = JSON.parse(S.redo.pop()); afterLoad(); toast('Refet'); }
+function afterLoad() { if (!S.st.llibretes.find(n => n.id === S.nbId)) S.nbId = S.st.llibretes[0].id; pruneSel(); persist(); clearLayer(); refresh(); }
+function pruneSel() { for (const id of [...S.sel]) if (!selected().some(o => o.id === id)) S.sel.delete(id); if (!S.sel.size) S.selKind = null; }
+function setSel(kind, ids, add) {
+  if (!add || S.selKind !== kind) S.sel.clear();
+  S.selKind = kind; for (const id of ids) { if (add && S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); }
+  if (!S.sel.size) S.selKind = null; refresh();
+}
+function clearSel() { if (!S.sel.size) return; S.sel.clear(); S.selKind = null; refresh(); }
+function touch(o) { o.modificat = Date.now(); }
+function tomb(id) { S.st.esborrats.push({ id, t: Date.now() }); }
+
+function deleteSelection() {
+  if (!S.sel.size) return;
+  const kind = S.selKind, ids = [...S.sel];
+  mutate(() => {
+    if (kind === 'el') { S.st.elements = S.st.elements.filter(e => !ids.includes(e.id)); S.st.enllacos = S.st.enllacos.filter(l => !ids.includes(l.origen) && !ids.includes(l.desti)); }
+    if (kind === 'reg') { const all = new Set(ids); let grow = true; while (grow) { grow = false; for (const r of S.st.regions) if (r.pareId && all.has(r.pareId) && !all.has(r.id)) { all.add(r.id); grow = true; } } S.st.regions = S.st.regions.filter(r => !all.has(r.id)); all.forEach(tomb); }
+    if (kind === 'sing') S.st.singularitats = S.st.singularitats.filter(s => !ids.includes(s.id));
+    ids.forEach(tomb); S.sel.clear(); S.selKind = null;
+  });
+}
+
+let toastT = null;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 2400); }
+
+const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' kB' : (n / 1048576).toFixed(1) + ' MB';
+const fmtDur = s => { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmtDate = d => d ? new Date(d).toLocaleDateString('ca-ES', { day: 'numeric', month: 'short' }) : '';
+
+// ideogrames (traç)
+const ICONS = {
+  sel: '<path d="M5 3l12 7-5 1.5L9.5 17z"/>',
+  pan: '<path d="M10 2v16M2 10h16M10 2l-2.5 2.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5"/>',
+  text: '<path d="M4 5h12M10 5v11M7 16h6"/>',
+  regio: '<rect x="3" y="4" width="14" height="12" rx="1"/><path d="M3 8h6V4"/>',
+  sing: '<circle cx="10" cy="10" r="2"/><circle cx="10" cy="10" r="5" stroke-dasharray="2 2"/><path d="M10 1.5a8.5 8.5 0 0 1 8.5 8.5"/><path d="M1.5 10A8.5 8.5 0 0 0 10 18.5"/>',
+  enllac: '<circle cx="4.5" cy="15.5" r="2"/><circle cx="15.5" cy="4.5" r="2"/><path d="M6 14L14 6"/>',
+  veu: '<rect x="7.5" y="2.5" width="5" height="9" rx="2.5"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v3"/>',
+  fitxer: '<path d="M11 2.5H5.5v15h9v-11z"/><path d="M11 2.5v4h3.5"/>',
+  desa: '<path d="M4 10.5l4 4 8-9"/>',
+  imatge: '<rect x="2.5" y="4" width="15" height="12" rx="1"/><circle cx="7" cy="8.5" r="1.5"/><path d="M3 15l4.5-4 3 2.5 3-3.5 4 5"/>',
+  col: '<path d="M10 3v10M6 9l4 4 4-4M4 17h12"/>',
+  proces: '<rect x="2" y="7" width="4" height="6" rx="1"/><rect x="8" y="7" width="4" height="6" rx="1"/><rect x="14" y="7" width="4" height="6" rx="1"/><path d="M6 10h2M12 10h2"/>',
+  llapis: '<path d="M3 17l1-4L14 3l3 3L7 16z"/><path d="M12 5l3 3"/>',
+  goma: '<path d="M7 17h10M3.5 12.5l7-7 5 5-5 5h-3z"/>',
+  kanban: '<rect x="3" y="3" width="4" height="14" rx="1"/><rect x="8" y="3" width="4" height="9" rx="1"/><rect x="13" y="3" width="4" height="11" rx="1"/>',
+  ajusta: '<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>'
+};
+const ico = (k, cls) => `<svg viewBox="0 0 20 20"${cls ? ` class="${cls}"` : ''} aria-hidden="true">${ICONS[k] || ''}</svg>`;
+const TIPUS = { text: 'Text', veu: 'Veu', video: 'Vídeo', enllac: 'Enllaç', fitxer: 'Fitxer', imatge: 'Imatge', tinta: 'Tinta' };
+const TCOL = { text: '#8B939F', veu: '#FFB546', video: '#FF5E5E', enllac: '#4FA3D9', fitxer: '#B48CE0', imatge: '#3FBF9F', tinta: '#D6FB41' };
+function elTitle(e) {
+  const c = e.contingut || {};
+  if (e.tipus === 'text') return (c.md || '').split('\n')[0].slice(0, 80) || 'Nota buida';
+  if (e.tipus === 'veu') return c.titol || ('Nota de veu ' + fmtDur(c.durada));
+  if (e.tipus === 'video') return c.titol || ('YouTube ' + c.videoId);
+  if (e.tipus === 'enllac') return c.titol || c.url;
+  if (e.tipus === 'fitxer') return c.nom || 'Fitxer';
+  if (e.tipus === 'imatge') return c.nom || 'Imatge';
+  if (e.tipus === 'tinta') return c.titol || 'Dibuix';
+  return e.tipus;
+}
+function colName(n, id) { const c = n.columnes.find(c => c.id === id); return c ? c.nom : ''; }
+function isDoneCol(n, id) { const c = n.columnes.find(c => c.id === id); return !!(c && c.fet); }
+
+// ==== canvas.js ====
+// ---- llenç: càmera, dibuix (fons, regions, isolínies, enllaços), interacció ----
+const CV = { W: 0, H: 0, dpr: 1, ctx: null, ptrs: new Map(), drag: null, raf: 0, anim: null };
+
+function cam() { return nb().camera; }
+function w2s(p) { const c = cam(); return { x: (p.x - c.x) * c.z + CV.W / 2, y: (p.y - c.y) * c.z + CV.H / 2 }; }
+function s2w(p) { const c = cam(); return { x: (p.x - CV.W / 2) / c.z + c.x, y: (p.y - CV.H / 2) / c.z + c.y }; }
+function evPt(e) { const r = $('stage').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function zoomClass(z) { return z < 0.3 ? 'z-far' : z < 0.65 ? 'z-mid' : 'z-near'; }
+
+function resizeCanvas() {
+  const st = $('stage'), cv = $('cv'); CV.dpr = window.devicePixelRatio || 1;
+  CV.W = st.clientWidth; CV.H = st.clientHeight;
+  cv.width = Math.max(1, CV.W * CV.dpr); cv.height = Math.max(1, CV.H * CV.dpr);
+  CV.ctx = cv.getContext('2d'); applyCam();
+}
+function applyCam() {
+  const c = cam(), L = $('layer');
+  L.style.transform = `translate(${CV.W / 2 - c.x * c.z}px,${CV.H / 2 - c.y * c.z}px) scale(${c.z})`;
+  const zc = zoomClass(c.z); if (!L.classList.contains(zc)) { L.classList.remove('z-far', 'z-mid', 'z-near'); L.classList.add(zc); }
+  scheduleDraw(); status();
+}
+function scheduleDraw() { if (CV.raf) return; CV.raf = requestAnimationFrame(() => { CV.raf = 0; draw(); drawMini(); }); }
+function setCam(x, y, z, noHist) { const c = cam(); if (!noHist) pushCamHist(); c.x = x; c.y = y; c.z = Math.max(0.05, Math.min(4, z)); applyCam(); persist(); }
+function pushCamHist() { const c = cam(); S.camHist.push({ nb: nb().id, x: c.x, y: c.y, z: c.z }); if (S.camHist.length > 60) S.camHist.shift(); S.camFut = []; }
+function camBack() { const h = S.camHist.pop(); if (!h) return; const c = cam(); S.camFut.push({ nb: nb().id, x: c.x, y: c.y, z: c.z }); goCam(h); }
+function camFwd() { const h = S.camFut.pop(); if (!h) return; const c = cam(); S.camHist.push({ nb: nb().id, x: c.x, y: c.y, z: c.z }); goCam(h); }
+function goCam(h) { if (h.nb !== nb().id) { S.nbId = h.nb; clearLayer(); refresh(); } const c = cam(); c.x = h.x; c.y = h.y; c.z = h.z; applyCam(); }
+
+function zoomAt(sp, f) {
+  const c = cam(), before = s2w(sp);
+  c.z = Math.max(0.05, Math.min(4, c.z * f));
+  const after = s2w(sp); c.x += before.x - after.x; c.y += before.y - after.y; applyCam(); persist();
+}
+function flyTo(rect, pad) {
+  pad = pad == null ? 60 : pad;
+  const W = Math.max(100, CV.W - pad * 2), H = Math.max(100, CV.H - pad * 2);
+  const z = Math.max(0.05, Math.min(1.5, Math.min(W / Math.max(rect.w, 1), H / Math.max(rect.h, 1))));
+  const tx = rect.x + rect.w / 2, ty = rect.y + rect.h / 2;
+  pushCamHist();
+  const c = cam(), from = { x: c.x, y: c.y, z: c.z };
+  if (reduceMotion() || !CV.W) { c.x = tx; c.y = ty; c.z = z; applyCam(); persist(); return; }
+  const t0 = performance.now(), dur = 380;
+  cancelAnimationFrame(CV.anim);
+  const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    c.x = from.x + (tx - from.x) * e; c.y = from.y + (ty - from.y) * e; c.z = from.z * Math.pow(z / from.z, e); applyCam();
+    if (k < 1) CV.anim = requestAnimationFrame(step); else persist(); };
+  CV.anim = requestAnimationFrame(step);
+}
+function contentBounds(n) {
+  n = n || nb();
+  const rs = [...S.st.regions.filter(r => r.llibretaId === n.id).map(r => r.forma),
+    ...S.st.elements.filter(e => e.llibretaId === n.id && e.pos).map(Core.rectOf),
+    ...S.st.singularitats.filter(s => s.llibretaId === n.id).map(s => ({ x: s.pos.x - s.radi, y: s.pos.y - s.radi, w: s.radi * 2, h: s.radi * 2 }))];
+  if (!rs.length) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const r of rs) { x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+function fitAll() { const b = contentBounds(); if (b) flyTo(b); else setCam(0, 0, 1); }
+
+// ---- dibuix ----
+function hashSeed(id) { let h = 7; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) % 9973; return h / 9973 * Math.PI * 2; }
+function sField(s, x, y) {
+  const dx = x - s.pos.x, dy = y - s.pos.y, a = Math.atan2(dy, dx), sd = hashSeed(s.id);
+  const r = s.radi * (1 + 0.08 * Math.sin(3 * a + sd) + 0.05 * Math.sin(5 * a + sd * 2.3));
+  return s.intensitat * Math.exp(-((dx * dx + dy * dy) / (r * r)) * 2.2);
+}
+function draw() {
+  const ctx = CV.ctx; if (!ctx) return;
+  const n = nb(), c = n.camera, clar = n.fons && n.fons.to === 'clar';
+  ctx.setTransform(CV.dpr, 0, 0, CV.dpr, 0, 0);
+  ctx.fillStyle = clar ? '#F7F8F9' : '#0E1116'; ctx.fillRect(0, 0, CV.W, CV.H);
+  $('stage').classList.toggle('clar', clar);
+  drawPattern(ctx, n, clar);
+  const regs = S.st.regions.filter(r => r.llibretaId === n.id).sort((a, b) => Core.regionContains(a, { x: b.forma.x, y: b.forma.y }) ? -1 : 0);
+  for (const r of regs) drawRegion(ctx, r, clar);
+  drawIso(ctx, n, clar);
+  drawLinks(ctx, n, clar);
+  if (typeof drawInk === 'function') drawInk(ctx, n, clar);
+  for (const s of S.st.singularitats.filter(s => s.llibretaId === n.id)) drawSingCenter(ctx, s, clar);
+  if (CV.drag && CV.drag.kind === 'newreg') { const a = w2s(CV.drag.a), b = w2s(CV.drag.b); ctx.strokeStyle = '#D6FB41'; ctx.setLineDash([5, 4]); ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)); ctx.setLineDash([]); }
+  if (S.linkFrom && CV.mouse) { const e = elById(S.linkFrom); if (e) { const a = w2s({ x: e.pos.x + e.mida.w / 2, y: e.pos.y + e.mida.h / 2 }); ctx.strokeStyle = '#D6FB41'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(CV.mouse.x, CV.mouse.y); ctx.stroke(); ctx.setLineDash([]); } }
+}
+function drawPattern(ctx, n, clar) {
+  const p = (n.fons && n.fons.patro) || 'net'; if (p === 'net') return;
+  const c = n.camera; let step = p === 'linies' ? 32 : 40;
+  while (step * c.z < 14) step *= 5;
+  const o = s2w({ x: 0, y: 0 }), e = s2w({ x: CV.W, y: CV.H });
+  ctx.lineWidth = 1; ctx.strokeStyle = clar ? '#DCE1E6' : '#1A1F27';
+  ctx.beginPath();
+  for (let y = Math.floor(o.y / step) * step; y <= e.y; y += step) { const sy = Math.round(w2s({ x: 0, y }).y) + 0.5; ctx.moveTo(0, sy); ctx.lineTo(CV.W, sy); }
+  if (p === 'quadricula') for (let x = Math.floor(o.x / step) * step; x <= e.x; x += step) { const sx = Math.round(w2s({ x, y: 0 }).x) + 0.5; ctx.moveTo(sx, 0); ctx.lineTo(sx, CV.H); }
+  ctx.stroke();
+  if (p === 'linies') { const mx = Math.round(w2s({ x: Math.floor(o.x / 2000) * 2000, y: 0 }).x); ctx.strokeStyle = clar ? '#F0B8B8' : '#3A2228'; ctx.beginPath(); for (let x = mx; x < CV.W; x += 2000 * c.z) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, CV.H); } ctx.stroke(); }
+}
+function hexA(hex, a) { const h = hex.replace('#', ''); const v = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return `rgba(${v >> 16 & 255},${v >> 8 & 255},${v & 255},${a})`; }
+function regionLabelBox(r) {
+  const a = w2s({ x: r.forma.x, y: r.forma.y }), z = cam().z;
+  const fs = Math.max(11, Math.min(r.tipus === 'seccio' ? 34 : 24, (r.tipus === 'seccio' ? 30 : 20) * z));
+  return { x: a.x, y: a.y - fs - 8, w: Math.max(40, fs * 0.6 * (r.nom || '').length + 16), h: fs + 8, fs };
+}
+function drawRegion(ctx, r, clar) {
+  const a = w2s({ x: r.forma.x, y: r.forma.y }), w = r.forma.w * cam().z, h = r.forma.h * cam().z;
+  const sel = S.selKind === 'reg' && S.sel.has(r.id);
+  ctx.fillStyle = hexA(r.color, clar ? 0.07 : 0.06); ctx.fillRect(a.x, a.y, w, h);
+  ctx.lineWidth = r.tipus === 'seccio' ? 1.5 : 1; ctx.strokeStyle = sel ? '#D6FB41' : hexA(r.color, r.tipus === 'seccio' ? 0.9 : 0.7);
+  if (r.tipus === 'pagina') ctx.setLineDash([6, 4]);
+  ctx.strokeRect(Math.round(a.x) + 0.5, Math.round(a.y) + 0.5, Math.round(w), Math.round(h)); ctx.setLineDash([]);
+  const lb = regionLabelBox(r);
+  ctx.font = `600 ${lb.fs}px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif`; ctx.textBaseline = 'bottom';
+  ctx.fillStyle = sel ? '#D6FB41' : (clar ? '#2b3139' : hexA(r.color === '#5B6B7D' ? '#C5CCD5' : r.color, 1));
+  ctx.fillText(r.nom || '', a.x + 2, a.y - 5);
+  if (sel) { ctx.fillStyle = '#D6FB41'; ctx.fillRect(a.x + w - 5, a.y + h - 5, 10, 10); }
+}
+function drawIso(ctx, n, clar) {
+  const sings = S.st.singularitats.filter(s => s.llibretaId === n.id); if (!sings.length) return;
+  const cell = 12, cols = Math.ceil(CV.W / cell) + 1, rows = Math.ceil(CV.H / cell) + 1;
+  const F = new Float32Array(cols * rows), D = new Int16Array(cols * rows);
+  // descarta camps fora de pantalla
+  const vis = sings.filter(s => { const p = w2s(s.pos), r = s.radi * 1.4 * cam().z; return p.x > -r && p.x < CV.W + r && p.y > -r && p.y < CV.H + r; });
+  if (!vis.length) return;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const w = s2w({ x: i * cell, y: j * cell }); let tot = 0, best = 0, bi = 0;
+    for (let k = 0; k < vis.length; k++) { const v = sField(vis[k], w.x, w.y); tot += v; if (v > best) { best = v; bi = k; } }
+    F[j * cols + i] = tot; D[j * cols + i] = bi;
+  }
+  const levels = [0.1, 0.22, 0.38, 0.58, 0.82];
+  ctx.lineWidth = 1;
+  levels.forEach((lv, li) => {
+    const paths = vis.map(() => new Path2D());
+    for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
+      const k = j * cols + i, a = F[k], b = F[k + 1], c2 = F[k + cols + 1], d = F[k + cols];
+      const code = (a > lv ? 8 : 0) | (b > lv ? 4 : 0) | (c2 > lv ? 2 : 0) | (d > lv ? 1 : 0);
+      if (code === 0 || code === 15) continue;
+      const x = i * cell, y = j * cell, t = (p, q) => (lv - p) / (q - p || 1e-9);
+      const T = [x + cell * t(a, b), y], R = [x + cell, y + cell * t(b, c2)], B = [x + cell * t(d, c2), y + cell], L = [x, y + cell * t(a, d)];
+      const segs = { 1: [L, B], 2: [B, R], 3: [L, R], 4: [T, R], 5: [L, T, B, R], 6: [T, B], 7: [L, T], 8: [L, T], 9: [T, B], 10: [T, R, L, B], 11: [T, R], 12: [L, R], 13: [B, R], 14: [L, B] }[code];
+      const p = paths[D[k]];
+      for (let s = 0; s < segs.length; s += 2) { p.moveTo(segs[s][0], segs[s][1]); p.lineTo(segs[s + 1][0], segs[s + 1][1]); }
+    }
+    vis.forEach((s, k) => { ctx.strokeStyle = hexA(s.color, (clar ? 0.35 : 0.28) + li * 0.13); ctx.stroke(paths[k]); });
+  });
+}
+function drawSingCenter(ctx, s, clar) {
+  const p = w2s(s.pos), sel = S.selKind === 'sing' && S.sel.has(s.id);
+  ctx.fillStyle = sel ? '#D6FB41' : s.color; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = sel ? '#D6FB41' : hexA(s.color, 0.9); ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI * 2); ctx.stroke();
+  const fs = Math.max(11, Math.min(22, 18 * cam().z));
+  ctx.font = `600 ${fs}px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif`; ctx.textBaseline = 'middle';
+  ctx.fillStyle = sel ? '#D6FB41' : (clar ? '#2b3139' : '#E7EAEE'); ctx.fillText(s.nom, p.x + 15, p.y);
+}
+function drawLinks(ctx, n, clar) {
+  const z = cam().z;
+  for (const l of S.st.enllacos) {
+    const a = elById(l.origen), b = elById(l.desti);
+    if (!a || !b || !a.pos || !b.pos || a.llibretaId !== n.id || b.llibretaId !== n.id) continue;
+    const ca = { x: a.pos.x + a.mida.w / 2, y: a.pos.y + a.mida.h / 2 }, cb = { x: b.pos.x + b.mida.w / 2, y: b.pos.y + b.mida.h / 2 };
+    const pa = edgePoint(a, cb), pb = edgePoint(b, ca), sa = w2s(pa), sb = w2s(pb);
+    ctx.strokeStyle = l.tipus === 'sequencia' ? (clar ? '#6a8a00' : '#9DB83A') : (clar ? '#9aa3ad' : '#4B5563');
+    ctx.lineWidth = l.tipus === 'sequencia' ? 1.6 : 1.2;
+    ctx.beginPath(); ctx.moveTo(sa.x, sa.y); ctx.lineTo(sb.x, sb.y); ctx.stroke();
+    const ang = Math.atan2(sb.y - sa.y, sb.x - sa.x), L = Math.max(6, 9 * Math.min(1, z));
+    ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.moveTo(sb.x, sb.y);
+    ctx.lineTo(sb.x - L * Math.cos(ang - 0.4), sb.y - L * Math.sin(ang - 0.4)); ctx.lineTo(sb.x - L * Math.cos(ang + 0.4), sb.y - L * Math.sin(ang + 0.4)); ctx.fill();
+  }
+}
+function edgePoint(e, toward) {
+  const cx = e.pos.x + e.mida.w / 2, cy = e.pos.y + e.mida.h / 2, dx = toward.x - cx, dy = toward.y - cy;
+  const sx = dx ? (e.mida.w / 2) / Math.abs(dx) : Infinity, sy = dy ? (e.mida.h / 2) / Math.abs(dy) : Infinity, k = Math.min(sx, sy, 1);
+  return { x: cx + dx * k, y: cy + dy * k };
+}
+function drawMini() {
+  const m = $('mini'); if (!m || m.classList.contains('hidden')) return;
+  const ctx = m.getContext('2d'), W = m.width, H = m.height, n = nb(), clar = n.fons && n.fons.to === 'clar';
+  ctx.clearRect(0, 0, W, H);
+  const b = contentBounds(); const vw = { x: s2w({ x: 0, y: 0 }).x, y: s2w({ x: 0, y: 0 }).y, w: CV.W / cam().z, h: CV.H / cam().z };
+  let box = b ? { x: Math.min(b.x, vw.x), y: Math.min(b.y, vw.y) } : { x: vw.x, y: vw.y };
+  box.w = (b ? Math.max(b.x + b.w, vw.x + vw.w) : vw.x + vw.w) - box.x; box.h = (b ? Math.max(b.y + b.h, vw.y + vw.h) : vw.y + vw.h) - box.y;
+  const k = Math.min((W - 10) / box.w, (H - 10) / box.h), ox = 5 - box.x * k + ((W - 10) - box.w * k) / 2, oy = 5 - box.y * k + ((H - 10) - box.h * k) / 2;
+  CV.miniT = { k, ox, oy };
+  for (const r of S.st.regions.filter(r => r.llibretaId === n.id)) { ctx.strokeStyle = hexA(r.color, 0.9); ctx.strokeRect(r.forma.x * k + ox, r.forma.y * k + oy, r.forma.w * k, r.forma.h * k); }
+  for (const s of S.st.singularitats.filter(s => s.llibretaId === n.id)) { ctx.fillStyle = hexA(s.color, 0.5); ctx.beginPath(); ctx.arc(s.pos.x * k + ox, s.pos.y * k + oy, Math.max(2, s.radi * k * 0.5), 0, 7); ctx.fill(); }
+  ctx.fillStyle = clar ? '#6b7480' : '#8B939F';
+  for (const e of nbEls()) ctx.fillRect(e.pos.x * k + ox, e.pos.y * k + oy, Math.max(1.5, e.mida.w * k), Math.max(1.5, e.mida.h * k));
+  ctx.strokeStyle = '#D6FB41'; ctx.strokeRect(vw.x * k + ox, vw.y * k + oy, vw.w * k, vw.h * k);
+}
+
+// ---- tests d'impacte ----
+function hitSing(sp) { for (const s of S.st.singularitats.filter(s => s.llibretaId === nb().id)) { const p = w2s(s.pos); if (Math.hypot(p.x - sp.x, p.y - sp.y) < 12) return s; } return null; }
+function hitRegionHandle(sp) {
+  if (S.selKind !== 'reg') return null;
+  for (const id of S.sel) { const r = regById(id); if (!r) continue; const b = w2s({ x: r.forma.x + r.forma.w, y: r.forma.y + r.forma.h }); if (Math.abs(b.x - sp.x) < 9 && Math.abs(b.y - sp.y) < 9) return r; }
+  return null;
+}
+function hitRegionLabel(sp) {
+  const rs = S.st.regions.filter(r => r.llibretaId === nb().id);
+  for (let i = rs.length - 1; i >= 0; i--) { const b = regionLabelBox(rs[i]); if (sp.x >= b.x && sp.x <= b.x + b.w && sp.y >= b.y && sp.y <= b.y + b.h) return rs[i]; }
+  return null;
+}
+
+// ---- interacció ----
+function initStage() {
+  const st = $('stage');
+  new ResizeObserver(resizeCanvas).observe(st);
+  st.addEventListener('wheel', e => { e.preventDefault(); const sp = evPt(e);
+    if (e.ctrlKey || !e.shiftKey && Math.abs(e.deltaX) < 1 && Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 50) zoomAt(sp, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)));
+    else { const c = cam(); c.x += e.deltaX / c.z; c.y += e.deltaY / c.z; applyCam(); persist(); } }, { passive: false });
+  st.addEventListener('pointerdown', onDown);
+  st.addEventListener('pointermove', onMove);
+  st.addEventListener('pointerup', onUp);
+  st.addEventListener('pointercancel', onUp);
+  st.addEventListener('dblclick', onDbl);
+  st.addEventListener('contextmenu', e => e.preventDefault());
+  $('mini').addEventListener('pointerdown', e => { e.stopPropagation(); const t = CV.miniT; if (!t) return; const r = $('mini').getBoundingClientRect();
+    setCam((e.clientX - r.left - t.ox) / t.k, (e.clientY - r.top - t.oy) / t.k, cam().z); });
+}
+function onDown(e) {
+  if (S.editing && e.target.closest('[contenteditable=true]')) return;
+  if (e.target.closest('#mini')) return;
+  const sp = evPt(e); CV.ptrs.set(e.pointerId, sp);
+  if (CV.ptrs.size === 2) { const [a, b] = [...CV.ptrs.values()]; CV.drag = { kind: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }; return; }
+  if (S.editing) finishEdit();
+  if (e.target.closest('iframe,audio,a,button,input,.vthumb')) return;
+  $('stage').setPointerCapture(e.pointerId);
+  const wp = s2w(sp);
+  if (e.button === 1 || S.space || S.tool === 'pan') return startPan(sp);
+  if (typeof inkDown === 'function' && inkDown(e, wp)) return;
+  const fx = e.target.closest('.fx');
+  if (fx) {
+    const el = elById(fx.dataset.id); if (!el) return;
+    if (S.tool === 'enllac') return linkClick(el);
+    if (e.target.classList.contains('rz')) { CV.drag = { kind: 'resize', el, sp, w: el.mida.w, h: el.mida.h, snap: JSON.stringify(S.st) }; return; }
+    if (!S.sel.has(el.id) || S.selKind !== 'el') setSel('el', [el.id], e.shiftKey);
+    else if (e.shiftKey) { setSel('el', [el.id], true); return; }
+    CV.drag = { kind: 'move', sp, start: selected().map(o => ({ o, x: o.pos.x, y: o.pos.y })), snap: JSON.stringify(S.st), moved: false };
+    return;
+  }
+  const sg = hitSing(sp);
+  if (sg && S.tool !== 'regio') { setSel('sing', [sg.id], e.shiftKey); CV.drag = { kind: 'sing', s: sg, sp, x: sg.pos.x, y: sg.pos.y, snap: JSON.stringify(S.st) }; return; }
+  const rh = hitRegionHandle(sp);
+  if (rh) { CV.drag = { kind: 'regsize', r: rh, sp, w: rh.forma.w, h: rh.forma.h, snap: JSON.stringify(S.st) }; return; }
+  const rl = hitRegionLabel(sp);
+  if (rl && S.tool === 'sel') {
+    setSel('reg', [rl.id], false);
+    const inside = e.shiftKey ? S.st.elements.filter(x => x.llibretaId === rl.llibretaId && x.pos && Core.regionContains(rl, { x: x.pos.x + 1, y: x.pos.y + 1 })) : [];
+    const subs = e.shiftKey ? S.st.regions.filter(x => x !== rl && x.llibretaId === rl.llibretaId && Core.regionContains(rl, { x: x.forma.x, y: x.forma.y })) : [];
+    CV.drag = { kind: 'reg', r: rl, sp, x: rl.forma.x, y: rl.forma.y, carry: inside.map(o => ({ o, x: o.pos.x, y: o.pos.y })), subs: subs.map(o => ({ o, x: o.forma.x, y: o.forma.y })), snap: JSON.stringify(S.st) };
+    return;
+  }
+  if (S.tool === 'regio') { CV.drag = { kind: 'newreg', a: wp, b: wp }; return; }
+  if (S.tool === 'sing') { newSingAt(wp); return; }
+  if (S.tool === 'text') { const el = mutate(() => newTextAt(wp)); startEdit(el.id); setTool('sel'); return; }
+  if (S.tool === 'enllac') { S.linkFrom = null; scheduleDraw(); return; }
+  if (e.shiftKey) { CV.drag = { kind: 'marq', a: sp, b: sp }; const m = document.createElement('div'); m.id = 'marq'; $('stage').appendChild(m); return; }
+  startPan(sp, true);
+}
+function startPan(sp, clickClears) { const c = cam(); CV.drag = { kind: 'pan', sp, x: c.x, y: c.y, clickClears, moved: false }; $('stage').classList.add('panning'); }
+function onMove(e) {
+  const sp = evPt(e); CV.mouse = sp;
+  if (CV.ptrs.has(e.pointerId)) CV.ptrs.set(e.pointerId, sp);
+  const d = CV.drag;
+  if (!d) { if (S.linkFrom) scheduleDraw(); if (typeof inkHover === 'function') inkHover(e); return; }
+  const c = cam();
+  if (d.kind === 'pinch') { if (CV.ptrs.size < 2) return; const [a, b] = [...CV.ptrs.values()]; const dd = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    c.x -= (m.x - d.m.x) / c.z; c.y -= (m.y - d.m.y) / c.z; zoomAt(m, dd / (d.d || 1)); d.d = dd; d.m = m; return; }
+  if (d.kind === 'ink') return inkMove(e, s2w(sp));
+  const dx = (sp.x - d.sp?.x) / c.z, dy = (sp.y - d.sp?.y) / c.z;
+  if (d.kind === 'pan') { if (Math.abs(sp.x - d.sp.x) + Math.abs(sp.y - d.sp.y) > 3) d.moved = true; c.x = d.x - (sp.x - d.sp.x) / c.z; c.y = d.y - (sp.y - d.sp.y) / c.z; applyCam(); return; }
+  if (d.kind === 'move') { if (Math.abs(dx) + Math.abs(dy) > 2 / c.z) d.moved = true; for (const s of d.start) { s.o.pos.x = Math.round(s.x + dx); s.o.pos.y = Math.round(s.y + dy); placeFx(s.o); } scheduleDraw(); return; }
+  if (d.kind === 'resize') { d.el.mida.w = Math.max(120, Math.round(d.w + dx)); d.el.mida.h = Math.max(44, Math.round(d.h + dy)); placeFx(d.el); scheduleDraw(); return; }
+  if (d.kind === 'sing') { d.s.pos.x = Math.round(d.x + dx); d.s.pos.y = Math.round(d.y + dy); scheduleDraw(); return; }
+  if (d.kind === 'regsize') { d.r.forma.w = Math.max(80, Math.round(d.w + dx)); d.r.forma.h = Math.max(60, Math.round(d.h + dy)); scheduleDraw(); return; }
+  if (d.kind === 'reg') { d.r.forma.x = Math.round(d.x + dx); d.r.forma.y = Math.round(d.y + dy);
+    for (const s of d.carry) { s.o.pos.x = Math.round(s.x + dx); s.o.pos.y = Math.round(s.y + dy); placeFx(s.o); }
+    for (const s of d.subs) { s.o.forma.x = Math.round(s.x + dx); s.o.forma.y = Math.round(s.y + dy); } scheduleDraw(); return; }
+  if (d.kind === 'newreg') { d.b = s2w(sp); scheduleDraw(); return; }
+  if (d.kind === 'marq') { d.b = sp; const m = $('marq'); Object.assign(m.style, { left: Math.min(d.a.x, sp.x) + 'px', top: Math.min(d.a.y, sp.y) + 'px', width: Math.abs(sp.x - d.a.x) + 'px', height: Math.abs(sp.y - d.a.y) + 'px' }); }
+}
+function onUp(e) {
+  CV.ptrs.delete(e.pointerId);
+  const d = CV.drag; CV.drag = null; $('stage').classList.remove('panning');
+  if (!d) return;
+  if (d.kind === 'pinch') { persist(); return; }
+  if (d.kind === 'ink') return inkUp(e);
+  if (d.kind === 'pan') { persist(); if (!d.moved && d.clickClears) { clearSel(); if (S.linkFrom) { S.linkFrom = null; scheduleDraw(); } } return; }
+  const commitSnap = () => { S.undo.push(d.snap); if (S.undo.length > 50) S.undo.shift(); S.redo = []; persist(); refresh(); };
+  if (d.kind === 'move') {
+    if (!d.moved) return;
+    if (!e.altKey) for (const s of d.start) { const p = Core.magnetPull(S.st, s.o, s.o.pos); s.o.pos.x = p.x; s.o.pos.y = p.y; }
+    d.start.forEach(s => touch(s.o)); commitSnap(); return;
+  }
+  if (d.kind === 'resize') { touch(d.el); commitSnap(); return; }
+  if (d.kind === 'sing') { touch(d.s); commitSnap(); return; }
+  if (d.kind === 'regsize' || d.kind === 'reg') { touch(d.r); (d.carry || []).forEach(s => touch(s.o)); (d.subs || []).forEach(s => touch(s.o)); commitSnap(); return; }
+  if (d.kind === 'newreg') {
+    const x = Math.min(d.a.x, d.b.x), y = Math.min(d.a.y, d.b.y), w = Math.abs(d.b.x - d.a.x), h = Math.abs(d.b.y - d.a.y);
+    scheduleDraw(); if (w * cam().z < 20 || h * cam().z < 20) return;
+    newRegionRect({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) }); return;
+  }
+  if (d.kind === 'marq') {
+    $('marq')?.remove(); const a = s2w(d.a), b = s2w(d.b), R = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
+    setSel('el', nbEls().filter(x => Core.overlaps(R, Core.rectOf(x))).map(x => x.id), false);
+  }
+}
+function onDbl(e) {
+  const fx = e.target.closest('.fx');
+  if (fx) { const el = elById(fx.dataset.id); if (el && el.tipus === 'text') startEdit(el.id); return; }
+  const sp = evPt(e), rl = hitRegionLabel(sp);
+  if (rl) { renameRegion(rl); return; }
+  if (hitSing(sp)) return;
+  const el = mutate(() => newTextAt(s2w(sp))); startEdit(el.id);
+}
+function newTextAt(wp) {
+  const el = Core.newElement('text', { md: '' }, { x: Math.round(wp.x - 110), y: Math.round(wp.y - 20) });
+  el.llibretaId = nb().id; S.st.elements.push(el); S.sel = new Set([el.id]); S.selKind = 'el'; return el;
+}
+function linkClick(el) {
+  if (!S.linkFrom) { S.linkFrom = el.id; toast('Ara clica l\'element de destí'); scheduleDraw(); return; }
+  if (S.linkFrom === el.id) return;
+  const from = S.linkFrom; S.linkFrom = null;
+  if (S.st.enllacos.some(l => l.origen === from && l.desti === el.id)) { toast('Ja estan enllaçats'); scheduleDraw(); return; }
+  mutate(() => S.st.enllacos.push({ id: Core.uid(), origen: from, desti: el.id, tipus: 'relacio', modificat: Date.now() }));
+}
+async function newRegionRect(rect) {
+  const center = { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 };
+  const parent = S.st.regions.filter(r => r.llibretaId === nb().id && r.tipus === 'seccio' && Core.regionContains(r, { x: rect.x, y: rect.y }) && Core.regionContains(r, { x: rect.x + rect.w, y: rect.y + rect.h }))[0];
+  const tipus = parent ? 'pagina' : 'seccio';
+  const nom = await askText(tipus === 'seccio' ? 'Secció nova' : 'Pàgina nova', 'Nom', tipus === 'seccio' ? 'Secció' : 'Pàgina');
+  if (nom == null) { scheduleDraw(); return; }
+  mutate(() => { const r = Core.newRegion(nb().id, parent ? parent.id : null, tipus, nom || (tipus === 'seccio' ? 'Secció' : 'Pàgina'), rect); S.st.regions.push(r); S.sel = new Set([r.id]); S.selKind = 'reg'; }, true);
+  setTool('sel'); void center;
+}
+async function renameRegion(r) { const nom = await askText('Reanomena la regió', 'Nom', r.nom); if (nom) mutate(() => { r.nom = nom; touch(r); }, true); }
+async function newSingAt(wp) {
+  const res = await askForm('Singularitat nova', [{ k: 'nom', l: 'Nom', v: '' }, { k: 'et', l: 'Atrau les etiquetes', v: '', ph: 'p. ex. sbs, urgent' }],
+    'Les idees amb aquestes etiquetes es col·loquen a prop de la singularitat. Un cop col·locades, ja no es mouen soles.');
+  if (!res || !res.nom) return;
+  const tags = res.et.split(',').map(s => s.trim()).filter(Boolean);
+  mutate(() => { const s = Core.newSingularity(nb().id, res.nom, wp, tags.length ? tags : [res.nom]); S.st.singularitats.push(s); S.sel = new Set([s.id]); S.selKind = 'sing'; }, true);
+  setTool('sel');
+}
+
+// ==== elements.js ====
+// ---- fitxes (DOM): creació, actualització, edició ----
+function clearLayer() { $('layer').innerHTML = ''; }
+function placeFx(el) {
+  const d = $('layer').querySelector(`.fx[data-id="${el.id}"]`); if (!d) return;
+  d.style.left = el.pos.x + 'px'; d.style.top = el.pos.y + 'px'; d.style.width = el.mida.w + 'px'; d.style.height = el.mida.h + 'px';
+}
+function syncLayer() {
+  const L = $('layer'), els = nbEls(), ids = new Set(els.map(e => e.id));
+  for (const d of [...L.children]) if (!ids.has(d.dataset.id)) d.remove();
+  for (const el of els) {
+    let d = L.querySelector(`.fx[data-id="${el.id}"]`);
+    const sig = el.modificat + '|' + (el.tasca ? el.tasca.estat : '') + '|' + nb().columnes.map(c => c.nom).join();
+    if (!d) { d = document.createElement('div'); d.dataset.id = el.id; L.appendChild(d); d.dataset.sig = ''; }
+    if (d.dataset.sig !== sig && S.editing !== el.id) { fillFx(d, el, false); d.dataset.sig = sig; }
+    placeFx(el);
+    d.classList.toggle('sel', S.selKind === 'el' && S.sel.has(el.id));
+  }
+}
+function stateBadge(el, n) {
+  if (!el.tasca) return '';
+  const done = isDoneCol(n, el.tasca.estat), blk = typeof isBlocked === 'function' && isBlocked(el);
+  const pas = el.tasca.pas ? `${el.tasca.pas}. ` : '';
+  return `<span class="st${done ? ' done' : ''}" title="Estat de la tasca">${blk ? '⏸ ' : done ? '✓ ' : ''}${esc(pas + colName(n, el.tasca.estat))}</span>`;
+}
+function fillFx(d, el, card) {
+  const n = S.st.llibretes.find(x => x.id === el.llibretaId) || nb(), c = el.contingut || {};
+  d.className = 'fx t-' + el.tipus + (card ? ' card' : '');
+  const tags = (el.etiquetes || []).map(t => '#' + t).join(' ');
+  let body = '';
+  switch (el.tipus) {
+    case 'text': body = `<div class="bd"><span class="ttl">${esc(c.md || '')}</span></div>`; break;
+    case 'veu': body = `<div class="bd"><span class="ttl">${esc(elTitle(el))}</span><audio controls preload="none" data-blob="${esc(c.blobId)}"></audio>${c.transcripcio ? `<div class="tr">${esc(c.transcripcio)}</div>` : ''}</div>`; break;
+    case 'video': body = card ? `<div class="bd"><span class="ttl">${esc(elTitle(el))}</span></div>` : `<div class="bd" style="padding:0 6px 6px 9px"><span class="ttl hidden">${esc(elTitle(el))}</span><div class="vthumb" data-yt="${esc(c.videoId)}" data-start="${+c.inici || 0}" style="background-image:url('https://i.ytimg.com/vi/${encodeURIComponent(c.videoId)}/mqdefault.jpg')" title="Reprodueix"></div></div>`; break;
+    case 'enllac': { let host = ''; try { host = new URL(c.url).hostname; } catch (e) {} body = `<div class="bd"><span class="ttl">${esc(c.titol || host || c.url)}</span>\n<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" class="host">${esc(c.url)}</a></div>`; break; }
+    case 'fitxer': body = `<div class="bd"><span class="ttl">${esc(c.nom)}</span>\n<span class="host">${esc(c.mime || '')} ${c.mida ? fmtSize(c.mida) : ''}</span> <a href="#" data-dl="${esc(c.blobId)}" data-nom="${esc(c.nom)}">Desa</a></div>`; break;
+    case 'imatge': body = card ? `<div class="bd"><span class="ttl">${esc(elTitle(el))}</span></div>` : `<div class="bd" style="padding:0 4px 4px 7px"><span class="ttl hidden">${esc(elTitle(el))}</span><img class="im" alt="${esc(c.nom || 'Imatge')}" data-blob="${esc(c.blobId)}"></div>`; break;
+    case 'tinta': body = `<div class="bd" style="padding:0">${typeof inkSVG === 'function' ? inkSVG(el) : ''}</div>`; break;
+  }
+  const head = el.tipus === 'tinta' && !card ? '' : `<div class="hd"><span>${TIPUS[el.tipus]}</span><span class="tg">${esc(tags)}</span>${stateBadge(el, n)}</div>`;
+  let foot = '';
+  if (card) foot = `<div class="cf">${el.tasca && el.tasca.data ? esc(fmtDate(el.tasca.data)) : ''}${el.tasca && el.tasca.subtasques.length ? ` ${el.tasca.subtasques.filter(s => s.fet).length}/${el.tasca.subtasques.length}` : ''}<button data-show="${el.id}">${el.pos ? 'Mostra al llenç' : 'A la safata'}</button></div>`;
+  d.innerHTML = `<div class="bar"></div>${head}${body}${foot}${card ? '' : '<div class="rz" title="Redimensiona"></div>'}`;
+  if (el.tipus === 'tinta' && !card) d.style.background = 'transparent', d.style.borderColor = 'transparent';
+  else d.style.background = d.style.borderColor = '';
+  d.querySelectorAll('[data-blob]').forEach(async m => { const u = await blobURL(m.dataset.blob); if (u) m.src = u; });
+}
+async function downloadBlob(id, nom) { const b = await DB.blobGet(id); if (!b) return toast('No es troba el fitxer'); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nom || 'fitxer'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+document.addEventListener('click', e => {
+  const v = e.target.closest('.vthumb');
+  if (v) { const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.dataset.yt)}?start=${+v.dataset.start || 0}&autoplay=1`;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = 'YouTube'; v.replaceWith(f); return; }
+  const dl = e.target.closest('[data-dl]'); if (dl) { e.preventDefault(); downloadBlob(dl.dataset.dl, dl.dataset.nom); return; }
+  const sh = e.target.closest('[data-show]'); if (sh) { e.stopPropagation(); showOnCanvas(sh.dataset.show); }
+});
+function showOnCanvas(id) {
+  const el = elById(id); if (!el) return;
+  if (!el.pos) { setSel('el', [id], false); toast('És a la safata, pendent de col·locar'); return; }
+  if (el.llibretaId !== nb().id) { S.nbId = el.llibretaId; clearLayer(); }
+  setView('llenc'); setSel('el', [id], false);
+  requestAnimationFrame(() => flyTo({ x: el.pos.x - 200, y: el.pos.y - 150, w: el.mida.w + 400, h: el.mida.h + 300 }));
+}
+function startEdit(id) {
+  const el = elById(id); if (!el || el.tipus !== 'text') return;
+  syncLayer(); const d = $('layer').querySelector(`.fx[data-id="${id}"] .bd`); if (!d) return;
+  S.editing = id; d.contentEditable = 'true'; d.textContent = el.contingut.md || ''; d.focus();
+  const r = document.createRange(); r.selectNodeContents(d); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  d.onkeydown = ev => { if (ev.key === 'Escape') { ev.preventDefault(); finishEdit(); } ev.stopPropagation(); };
+  d.onblur = () => finishEdit();
+}
+function finishEdit() {
+  const id = S.editing; if (!id) return; S.editing = null;
+  const d = $('layer').querySelector(`.fx[data-id="${id}"] .bd`), el = elById(id); if (!d || !el) return;
+  const md = d.innerText.replace(/\n$/, ''); d.contentEditable = 'false';
+  if (md !== (el.contingut.md || '')) mutate(() => { el.contingut.md = md; touch(el); }, true);
+  else { d.parentElement.dataset.sig = ''; refresh(); }
+}
+
+// ==== capture.js ====
+// ---- captura: text, veu, enganxat, fitxers, arrossegar, pantalla mòbil ----
+const REC = { mr: null, chunks: [], t0: 0, stream: null };
+
+function addElement(tipus, contingut, at) {
+  return mutate(() => {
+    const el = Core.newElement(tipus, contingut, null);
+    if (at) { el.llibretaId = nb().id; const p = Core.magnetPull(S.st, el, { x: at.x - el.mida.w / 2, y: at.y - el.mida.h / 2 }); el.pos = { x: Math.round(p.x), y: Math.round(p.y) }; el.nou = true; }
+    if (contingut && contingut._mida) { el.mida = contingut._mida; delete contingut._mida; }
+    S.st.elements.push(el); return el;
+  }, true);
+}
+function captureText(txt, at) {
+  txt = String(txt || '').trim(); if (!txt) return null;
+  const c = Core.classifyPaste(txt), tags = [];
+  if (c.tipus === 'text') c.contingut.md = c.contingut.md.replace(/(^|\s)#([\p{L}\d_-]+)/gu, (m, a, t) => { tags.push(t.toLowerCase()); return m; });
+  const el = addElement(c.tipus, c.contingut, at);
+  if (tags.length) { el.etiquetes = [...new Set(tags)]; touch(el); persist(); refresh(); }
+  toast(at ? 'Afegit al llenç' : 'Desat a la safata');
+  return el;
+}
+async function captureFile(f, at) {
+  const id = await DB.blobPut(f);
+  if (f.type.startsWith('image/')) {
+    const dim = await new Promise(r => { const im = new Image(); im.onload = () => r({ w: im.naturalWidth, h: im.naturalHeight }); im.onerror = () => r(null); im.src = URL.createObjectURL(f); });
+    const k = dim ? Math.min(1, 280 / dim.w, 220 / dim.h) : 1;
+    return addElement('imatge', { blobId: id, nom: f.name || 'Imatge', mime: f.type, mida: f.size, _mida: dim ? { w: Math.round(dim.w * k) + 12, h: Math.round(dim.h * k) + 30 } : undefined }, at);
+  }
+  if (f.type.startsWith('audio/')) return addElement('veu', { blobId: id, durada: 0, titol: f.name, mime: f.type }, at);
+  return addElement('fitxer', { blobId: id, nom: f.name || 'fitxer', mime: f.type, mida: f.size }, at);
+}
+async function captureFiles(files, at) {
+  let i = 0; for (const f of files) { await captureFile(f, at ? { x: at.x + i * 30, y: at.y + i * 30 } : null); i++; }
+  toast(files.length + (files.length === 1 ? ' fitxer afegit' : ' fitxers afegits'));
+}
+async function toggleRecord() {
+  if (REC.mr) { REC.mr.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { toast('Aquest navegador no pot enregistrar àudio'); return; }
+  try { REC.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { toast('No es pot fer servir el micròfon: cal donar-hi permís'); return; }
+  const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+  REC.chunks = []; REC.mr = new MediaRecorder(REC.stream, mime ? { mimeType: mime } : undefined); REC.t0 = Date.now();
+  REC.mr.ondataavailable = e => e.data.size && REC.chunks.push(e.data);
+  REC.mr.onstop = async () => {
+    const blob = new Blob(REC.chunks, { type: REC.mr.mimeType || 'audio/webm' }), dur = (Date.now() - REC.t0) / 1000;
+    REC.stream.getTracks().forEach(t => t.stop()); REC.mr = null; recUI();
+    const id = await DB.blobPut(blob);
+    const el = addElement('veu', { blobId: id, durada: dur, mime: blob.type, transcripcio: null }, null);
+    toast('Nota de veu desada a la safata (' + fmtDur(dur) + ')');
+    if (typeof autoTranscribe === 'function') autoTranscribe(el);
+  };
+  REC.mr.start(); recUI(); toast('Enregistrant… prem V o el botó per aturar');
+}
+function recUI() {
+  const on = !!REC.mr;
+  for (const b of [$('capVoice'), $('cVoice')]) if (b) { b.classList.toggle('rec', on); b.innerHTML = ico('veu') + (on ? 'Atura' : 'Veu'); }
+}
+function initCapture() {
+  $('capSave').innerHTML = ico('desa') + 'Desa'; $('capFile').innerHTML = ico('fitxer') + 'Fitxer'; recUI();
+  $('placeAll').innerHTML = ico('col');
+  const t = $('capText');
+  t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (captureText(t.value)) t.value = ''; } e.stopPropagation(); });
+  t.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); captureFiles(f); } });
+  $('capSave').onclick = () => { if (captureText(t.value)) t.value = ''; else t.focus(); };
+  $('capVoice').onclick = toggleRecord;
+  $('capFile').onclick = () => $('fileIn').click();
+  $('fileIn').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) captureFiles(f); };
+  $('placeAll').onclick = () => { const t = trayEls(); if (!t.length) return toast('La safata és buida'); S.undo.push(JSON.stringify(S.st)); S.redo = []; t.forEach(el => placeElement(el, true)); persist(); refresh(); toast(t.length + ' elements col·locats'); };
+  document.addEventListener('paste', e => {
+    if (e.target.closest && e.target.closest('input,textarea,[contenteditable=true]')) return;
+    const files = [...(e.clipboardData?.files || [])];
+    const at = S.view === 'llenc' && CV.mouse && document.querySelector('#stage:hover') ? s2w(CV.mouse) : null;
+    if (files.length) { e.preventDefault(); captureFiles(files, at); return; }
+    const txt = e.clipboardData?.getData('text/plain'); if (txt) { e.preventDefault(); captureText(txt, at); }
+  });
+  const st = $('stage');
+  st.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = e.dataTransfer.types.includes('text/gn-id') ? 'move' : 'copy'; });
+  st.addEventListener('drop', e => {
+    e.preventDefault(); const wp = s2w(evPt(e));
+    const id = e.dataTransfer.getData('text/gn-id');
+    if (id) { const el = elById(id); if (el) { mutate(() => { el.llibretaId = nb().id; const p = Core.magnetPull(S.st, el, { x: wp.x - el.mida.w / 2, y: wp.y - el.mida.h / 2 }); el.pos = { x: Math.round(p.x), y: Math.round(p.y) }; el.nou = true; touch(el); }); } return; }
+    const files = [...e.dataTransfer.files]; if (files.length) return captureFiles(files, wp);
+    const txt = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain'); if (txt) captureText(txt.split('\n')[0], wp);
+  });
+  const tr = $('tray');
+  tr.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+  tr.addEventListener('drop', e => { const f = [...e.dataTransfer.files]; if (f.length) { e.preventDefault(); captureFiles(f); } });
+}
+function placeElement(el, silent) {
+  const n = nb(); el.llibretaId = n.id;
+  const s = Core.bestSingularity(S.st, el), c = cam();
+  const center = s ? s.pos : { x: c.x, y: c.y };
+  el.pos = Core.freeSpotNear(S.st, n.id, center, el.mida); el.nou = true; touch(el);
+  return s;
+}
+function placeOne(id) {
+  const el = elById(id); if (!el) return;
+  S.undo.push(JSON.stringify(S.st)); S.redo = [];
+  const s = placeElement(el, true); persist(); refresh();
+  toast(s ? `Col·locat a prop de «${s.nom}»` : 'Col·locat al centre de la vista');
+  const p = w2s(el.pos); if (p.x < 0 || p.y < 0 || p.x > CV.W || p.y > CV.H) flyTo({ x: el.pos.x - 300, y: el.pos.y - 200, w: el.mida.w + 600, h: el.mida.h + 400 });
+}
+function renderTray() {
+  const t = trayEls(); $('trayN').textContent = t.length ? t.length : '';
+  if (!t.length) { $('tray').innerHTML = '<div class="empty">Res pendent de col·locar. Prem <span class="mono">N</span> per capturar una idea.</div>'; return; }
+  $('tray').innerHTML = t.slice().reverse().map(e => `<div class="ti${S.selKind === 'el' && S.sel.has(e.id) ? ' on' : ''}" draggable="true" data-id="${e.id}"><span class="bar" style="background:${TCOL[e.tipus]}"></span><div class="tx"><div>${esc(elTitle(e))}</div><div class="tt">${TIPUS[e.tipus]}${e.etiquetes.length ? ' #' + esc(e.etiquetes.join(' #')) : ''}${e.tasca ? ' · tasca' : ''}</div></div><button data-place="${e.id}">Col·loca</button></div>`).join('');
+  $('tray').querySelectorAll('.ti').forEach(d => {
+    d.ondragstart = e => { e.dataTransfer.setData('text/gn-id', d.dataset.id); e.dataTransfer.effectAllowed = 'move'; };
+    d.onclick = e => { if (e.target.dataset.place) return placeOne(e.target.dataset.place); setSel('el', [d.dataset.id], e.shiftKey); };
+  });
+}
+// pantalla de captura per a mòbil
+function openCapture() {
+  const c = $('capt');
+  c.innerHTML = `<div class="top">${$('layer') ? '' : ''}guaita<span style="color:var(--accent)">Notes</span><span class="dim" style="font-weight:400">captura</span><button class="btn" id="cClose">Obre l'app</button></div>
+  <textarea id="cText" placeholder="Escriu o enganxa aquí. #etiqueta per classificar"></textarea>
+  <button class="big pri" id="cSave">${ico('desa')}Desa a la safata</button>
+  <div class="grid"><button class="big" id="cVoice"></button><button class="big" id="cPhoto">${ico('imatge') || ''}Foto</button><button class="big" id="cFile">${ico('fitxer')}Fitxer</button><button class="big" id="cPaste">${ico('enllac')}Enganxa</button></div>
+  <div class="cnt" id="cCnt"></div><input type="file" id="cPhotoIn" accept="image/*" capture="environment" class="hidden">`;
+  c.classList.remove('hidden'); recUI();
+  const upd = () => { const n = trayEls().length; $('cCnt').textContent = n ? `${n} ${n === 1 ? 'element' : 'elements'} a la safata` : 'La safata és buida'; };
+  upd();
+  $('cSave').onclick = () => { if (captureText($('cText').value)) { $('cText').value = ''; upd(); } };
+  $('cVoice').onclick = async () => { await toggleRecord(); setTimeout(upd, 500); };
+  $('cPhoto').onclick = () => $('cPhotoIn').click();
+  $('cPhotoIn').onchange = async e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) { await captureFiles(f); upd(); } };
+  $('cFile').onclick = () => { $('fileIn').click(); setTimeout(upd, 1500); };
+  $('cPaste').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (captureText(t)) upd(); } catch (e) { toast('Enganxa-ho al quadre de text'); $('cText').focus(); } };
+  $('cClose').onclick = () => { c.classList.add('hidden'); resizeCanvas(); };
+}
+
+// ==== kanban.js ====
+// ---- vista kanban: els mateixos elements, per estat ----
+const KB = { reg: '', tag: '', proc: '' };
+function kanbanEls(n) {
+  return S.st.elements.filter(e => e.tasca && e.llibretaId === n.id || e.tasca && !e.llibretaId && !e.pos && KB.reg === '').filter(e => {
+    if (KB.reg) { const r = regById(KB.reg); if (!r || !e.pos || !Core.regionContains(r, { x: e.pos.x + 1, y: e.pos.y + 1 })) return false; }
+    if (KB.tag && !(e.etiquetes || []).map(Core.norm).includes(Core.norm(KB.tag))) return false;
+    if (KB.proc && e.tasca.procesId !== KB.proc) return false;
+    return true;
+  });
+}
+function renderKanban() {
+  const n = nb();
+  const regs = S.st.regions.filter(r => r.llibretaId === n.id);
+  const procs = typeof processInstances === 'function' ? processInstances(n) : [];
+  $('kbar').innerHTML = `<b>${esc(n.nom)}</b><span class="dim">Regió</span><select id="kReg"><option value="">Totes</option>${regs.map(r => `<option value="${r.id}"${KB.reg === r.id ? ' selected' : ''}>${esc(r.nom)}</option>`).join('')}</select>
+    <span class="dim">Etiqueta</span><input type="text" id="kTag" value="${esc(KB.tag)}" placeholder="totes" style="width:110px">
+    ${procs.length ? `<span class="dim">Procés</span><select id="kProc"><option value="">Tots</option>${procs.map(p => `<option value="${p.id}"${KB.proc === p.id ? ' selected' : ''}>${esc(p.nom)}</option>`).join('')}</select>` : ''}
+    <span style="flex:1"></span><button class="btn" id="kAddCol">+ Columna</button>`;
+  $('kReg').onchange = e => { KB.reg = e.target.value; renderKanban(); };
+  $('kTag').oninput = e => { KB.tag = e.target.value.trim(); clearTimeout(KB.t); KB.t = setTimeout(renderKanban, 250); };
+  $('kTag').onkeydown = e => e.stopPropagation();
+  if ($('kProc')) $('kProc').onchange = e => { KB.proc = e.target.value; renderKanban(); };
+  $('kAddCol').onclick = async () => { const nom = await askText('Columna nova', 'Nom', ''); if (nom) mutate(() => n.columnes.push({ id: Core.uid(), nom })); };
+  const els = kanbanEls(n), K = $('kanban'); K.innerHTML = '';
+  for (const col of n.columnes) {
+    const list = els.filter(e => e.tasca.estat === col.id).sort((a, b) => a.tasca.ordre - b.tasca.ordre);
+    const c = document.createElement('div'); c.className = 'col'; c.dataset.col = col.id;
+    c.innerHTML = `<div class="ch"><span class="cn" title="Doble clic per reanomenar">${esc(col.nom)}</span><span class="n">${list.length}</span><span class="sp"></span><button class="ib" data-done title="${col.fet ? 'Columna de tasques fetes' : 'Marca com a columna de fetes'}" style="${col.fet ? 'color:var(--accent)' : ''}">✓</button><button class="ib" data-del title="Elimina la columna">×</button></div><div class="cl"></div>`;
+    const cl = c.querySelector('.cl');
+    for (const e of list) { const d = document.createElement('div'); d.dataset.id = e.id; fillFx(d, e, true); d.draggable = true; if (S.selKind === 'el' && S.sel.has(e.id)) d.classList.add('sel'); cl.appendChild(d); }
+    if (!list.length) cl.innerHTML = '<div class="dim" style="padding:6px 4px;font-size:12px">Arrossega tasques aquí</div>';
+    c.querySelector('.cn').ondblclick = async () => { const nom = await askText('Reanomena la columna', 'Nom', col.nom); if (nom) mutate(() => { col.nom = nom; }); };
+    c.querySelector('[data-done]').onclick = () => mutate(() => { n.columnes.forEach(x => x.fet = x === col ? !col.fet : x.fet); });
+    c.querySelector('[data-del]').onclick = async () => {
+      if (n.columnes.length <= 1) return toast('Cal com a mínim una columna');
+      const ok = !list.length || await confirmDlg('Eliminar la columna', `Les ${list.length} tasques de «${esc(col.nom)}» passaran a «${esc(n.columnes.find(x => x !== col).nom)}».`, 'Elimina');
+      if (ok) mutate(() => Core.removeColumn(S.st, n, col.id));
+    };
+    K.appendChild(c);
+  }
+  const add = document.createElement('button'); add.className = 'btn addcol'; add.textContent = '+ Columna'; add.onclick = () => $('kAddCol').click(); K.appendChild(add);
+  wireKanbanDnD(K, n);
+}
+function wireKanbanDnD(K, n) {
+  let dragId = null; const mark = document.createElement('div'); mark.className = 'drophere';
+  K.querySelectorAll('.card').forEach(d => {
+    d.ondragstart = e => { dragId = d.dataset.id; e.dataTransfer.setData('text/gn-id', dragId); e.dataTransfer.effectAllowed = 'move'; setTimeout(() => d.classList.add('ghost'), 0); };
+    d.ondragend = () => { d.classList.remove('ghost'); mark.remove(); K.querySelectorAll('.col').forEach(c => c.classList.remove('over')); };
+    d.onclick = e => { if (e.target.closest('button,a,audio')) return; setSel('el', [d.dataset.id], e.shiftKey); };
+    d.ondblclick = () => showOnCanvas(d.dataset.id);
+  });
+  K.querySelectorAll('.col').forEach(c => {
+    const cl = c.querySelector('.cl');
+    const idxAt = y => { const cards = [...cl.querySelectorAll('.card:not(.ghost)')]; let i = 0; for (const k of cards) { const r = k.getBoundingClientRect(); if (y > r.top + r.height / 2) i++; } return i; };
+    c.ondragover = e => { if (!dragId) return; e.preventDefault(); c.classList.add('over');
+      const i = idxAt(e.clientY), cards = [...cl.querySelectorAll('.card:not(.ghost)')]; if (cards[i]) cl.insertBefore(mark, cards[i]); else cl.appendChild(mark); };
+    c.ondragleave = e => { if (!c.contains(e.relatedTarget)) { c.classList.remove('over'); mark.remove(); } };
+    c.ondrop = e => { e.preventDefault(); const id = dragId; dragId = null; if (!id) return; const el = elById(id); if (!el) return;
+      const i = idxAt(e.clientY);
+      if (typeof isBlocked === 'function' && isDoneCol(n, c.dataset.col) && isBlocked(el)) { toast('Aquest pas espera que l\'anterior estigui fet'); renderKanban(); return; }
+      mutate(() => Core.setTaskState(S.st, el, c.dataset.col, i)); };
+  });
+}
+function toggleTask() {
+  const els = S.selKind === 'el' ? selected() : []; if (!els.length) return toast('Selecciona un element');
+  const allTask = els.every(e => e.tasca);
+  mutate(() => els.forEach(e => { if (allTask) e.tasca = null; else Core.makeTask(e, S.st.llibretes.find(x => x.id === e.llibretaId) || nb()); touch(e); }), true);
+  toast(allTask ? 'Ja no és una tasca' : 'Convertit en tasca');
+}
+
+// ==== proces.js ====
+// ---- processos (0.2): plantilles de passos que creen cadenes de tasques ----
+function isBlocked(el) { return Core.blocked(S.st, el); }
+function processInstances(n) {
+  const m = new Map();
+  for (const e of S.st.elements) if (e.tasca && e.tasca.procesId && e.llibretaId === n.id && !m.has(e.tasca.procesId)) m.set(e.tasca.procesId, { id: e.tasca.procesId, nom: e.tasca.proces || 'Procés' });
+  return [...m.values()];
+}
+async function startProcessDlg(at) {
+  const T = S.st.plantilles;
+  if (!T.length) { toast('Encara no hi ha cap plantilla de procés'); return templatesDlg(); }
+  const r = await dlg('Inicia un procés', `<label class="dim">Plantilla</label><select id="pTpl">${T.map(t => `<option value="${t.id}">${esc(t.nom)} (${t.passos.length} passos)</option>`).join('')}</select>
+    <label class="dim">Nom d'aquesta instància</label><input type="text" id="pNom" placeholder="p. ex. Curs BIM de primavera">
+    <p class="note">Es crearan les tasques en línia al llenç, enllaçades en ordre, a la primera columna del kanban.</p>`,
+    [{ t: 'Cancel·la', r: null }, { t: 'Inicia', pri: true, v: () => ({ id: $('pTpl').value, nom: $('pNom').value.trim() }) }]);
+  if (!r) return;
+  const tpl = T.find(t => t.id === r.id); if (!tpl) return;
+  const p = at || { x: cam().x - (tpl.passos.length * 260) / 2, y: cam().y };
+  const els = mutate(() => { const es = Core.startProcess(S.st, nb().id, Object.assign({}, tpl, { nom: r.nom || tpl.nom }), p); es.forEach(e => e.nou = true); S.sel = new Set(es.map(e => e.id)); S.selKind = 'el'; return es; }, true);
+  setTool('sel'); setView('llenc');
+  flyTo({ x: p.x - 80, y: p.y - 120, w: els.length * 260 + 160, h: 340 });
+  toast(`Procés «${r.nom || tpl.nom}» iniciat: ${els.length} tasques`);
+}
+async function templatesDlg() {
+  const T = S.st.plantilles;
+  const html = `<div id="tplList">${T.map(t => `<div class="sr" data-id="${t.id}"><span class="bar" style="background:var(--accent)"></span><span>${esc(t.nom)}</span><span class="w">${t.passos.length} passos${t.sequencial ? ', en ordre' : ''}</span></div>`).join('') || '<div class="empty">Cap plantilla encara.</div>'}</div>
+    <hr style="border:0;border-top:1px solid var(--line)">
+    <label class="dim">Nom de la plantilla</label><input type="text" id="tNom">
+    <label class="dim">Passos, un per línia (#etiqueta opcional)</label><textarea id="tPas" rows="6" placeholder="Definir temari\nPreparar material #docencia\nObrir inscripcions"></textarea>
+    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="tSeq" checked> Cada pas espera que l'anterior estigui fet</label>
+    <input type="hidden" id="tId">`;
+  const p = dlg('Plantilles de procés', html, [{ t: 'Tanca', r: null }, { t: 'Elimina', dng: true, r: 'del' }, { t: 'Desa la plantilla', pri: true, v: () => 'save' }]);
+  const load = t => { $('tId').value = t ? t.id : ''; $('tNom').value = t ? t.nom : ''; $('tPas').value = t ? t.passos.map(x => x.text + (x.etiquetes.length ? ' #' + x.etiquetes.join(' #') : '')).join('\n') : ''; $('tSeq').checked = t ? t.sequencial : true; };
+  $('tplList').querySelectorAll('[data-id]').forEach(d => d.onclick = () => { $('tplList').querySelectorAll('.sr').forEach(x => x.classList.toggle('on', x === d)); load(T.find(t => t.id === d.dataset.id)); });
+  const vals = () => ({ id: $('tId').value, nom: $('tNom').value.trim(), pas: $('tPas').value, seq: $('tSeq').checked });
+  const res = await p; const v = vals();
+  if (res === 'del') { if (v.id) mutate(() => { S.st.plantilles = S.st.plantilles.filter(t => t.id !== v.id); }); return; }
+  if (res !== 'save') return;
+  if (!v.nom) return toast('Cal un nom per a la plantilla');
+  const passos = v.pas.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const et = []; const text = l.replace(/(^|\s)#([\p{L}\d_-]+)/gu, (m, a, t) => { et.push(t.toLowerCase()); return ''; }).trim(); return { text, etiquetes: et }; });
+  if (!passos.length) return toast('Cal com a mínim un pas');
+  mutate(() => { const ex = S.st.plantilles.find(t => t.id === v.id);
+    if (ex) Object.assign(ex, { nom: v.nom, passos, sequencial: v.seq, modificat: Date.now() }); else S.st.plantilles.push(Core.newTemplate(v.nom, passos, v.seq)); });
+  toast('Plantilla desada');
+}
+EXTRA_TOOLS.push(['proces', 'Inicia un procés aquí (P)']);
+HOOKS.menus.push(M => {
+  const t = M.find(m => m[0] === 'Tasques')[1];
+  t.push('-', ['Inicia un procés…', () => startProcessDlg(), 'P'], ['Plantilles de procés…', templatesDlg]);
+  M.find(m => m[0] === 'Eines')[1].splice(6, 0, ['Procés', () => setTool('proces')]);
+});
+HOOKS.keys.push(e => { if (e.key.toLowerCase() === 'p') { setView('llenc'); setTool('proces'); return true; } });
+HOOKS.keysHelp.push(() => [['P', 'Inicia un procés on cliquis']]);
+HOOKS.migrate.push(st => { if (!st.opcions.plantillesSembrades) { st.opcions.plantillesSembrades = true; if (!st.plantilles.length) st.plantilles.push(Core.newTemplate('Preparar un curs', [{ text: 'Definir temari', etiquetes: [] }, { text: 'Preparar material', etiquetes: [] }, { text: 'Obrir inscripcions', etiquetes: [] }, { text: 'Fer la sessió', etiquetes: [] }, { text: 'Recollir valoracions', etiquetes: [] }], true)); } });
+HOOKS.init.push(() => {
+  $('stage').addEventListener('pointerdown', e => { if (S.tool !== 'proces' || e.target.closest('.fx')) return; e.stopImmediatePropagation(); startProcessDlg(s2w(evPt(e))); }, true);
+});
+
+// ==== vistes.js ====
+// ---- vistes per criteri (0.3): lectures dels mateixos elements, mai còpies ----
+const ESTATS = [['pendent', 'Pendent'], ['en-curs', 'En curs'], ['fet', 'Fet']];
+function openVistes() { return S.st.vistes.filter(v => v.oberta); }
+function vistaById(id) { return S.st.vistes.find(v => v.id === id); }
+function closeVista(id) { const v = vistaById(id); if (!v) return; v.oberta = false; persist(); if (S.view === 'vista:' + id) setView('llenc'); else refresh(); }
+function openVista(id) { const v = vistaById(id); if (!v) return; v.oberta = true; persist(); setView('vista:' + id); }
+function saveSearchAsVista(q) { newVistaDlg({ q: q || '' }); }
+async function newVistaDlg(crit) {
+  const nom = await askText('Vista nova', 'Nom de la vista', crit && crit.q ? crit.q : '');
+  if (!nom) return;
+  const v = mutate(() => { const v = Core.newVista(nom, crit || {}, 'grups', 'etiqueta'); S.st.vistes.push(v); return v; }, true);
+  setView('vista:' + v.id);
+}
+function renderVista(id) {
+  const v = vistaById(id); if (!v) { setView('llenc'); return; }
+  const c = v.criteri, tipus = Object.keys(TIPUS), regs = S.st.regions;
+  $('vbar').innerHTML = `<b>${esc(v.nom)}</b>
+    <input type="search" id="vQ" placeholder="text" value="${esc(c.q)}" style="width:130px">
+    <input type="text" id="vEt" placeholder="etiquetes" value="${esc(c.etiquetes.join(', '))}" style="width:120px">
+    <select id="vTip"><option value="">Tots els tipus</option>${tipus.map(t => `<option value="${t}"${c.tipus[0] === t ? ' selected' : ''}>${TIPUS[t]}</option>`).join('')}</select>
+    <select id="vEst"><option value="">Qualsevol estat</option>${ESTATS.map(([k, l]) => `<option value="${k}"${c.estat[0] === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+    <select id="vNb"><option value="">Totes les llibretes</option>${S.st.llibretes.map(n => `<option value="${n.id}"${c.llibreta === n.id ? ' selected' : ''}>${esc(n.nom)}</option>`).join('')}</select>
+    <select id="vReg"><option value="">Qualsevol regió</option>${regs.filter(r => !c.llibreta || r.llibretaId === c.llibreta).map(r => `<option value="${r.id}"${c.regio === r.id ? ' selected' : ''}>${esc(r.nom)}</option>`).join('')}</select>
+    <span class="dim">Disposició</span><select id="vDisp">${[['grups', 'Grups'], ['kanban', 'Kanban'], ['llista', 'Llista']].map(([k, l]) => `<option value="${k}"${v.disposicio === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+    <span class="dim">Agrupa per</span><select id="vAgr"${v.disposicio !== 'grups' ? ' disabled' : ''}>${[['etiqueta', 'Etiqueta'], ['tipus', 'Tipus'], ['estat', 'Estat'], ['regio', 'Regió'], ['llibreta', 'Llibreta']].map(([k, l]) => `<option value="${k}"${v.agruparPer === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+    <span style="flex:1"></span><button class="btn" id="vRen">Reanomena</button><button class="btn dng" id="vDel">Elimina la vista</button>`;
+  const upd = f => { f(); v.modificat = Date.now(); persist(); renderVista(id); };
+  $('vQ').oninput = e => { clearTimeout(v._t); v._t = setTimeout(() => upd(() => c.q = e.target.value), 250); };
+  $('vEt').onchange = e => upd(() => c.etiquetes = e.target.value.split(',').map(s => s.trim().replace(/^#/, '')).filter(Boolean));
+  $('vTip').onchange = e => upd(() => c.tipus = e.target.value ? [e.target.value] : []);
+  $('vEst').onchange = e => upd(() => c.estat = e.target.value ? [e.target.value] : []);
+  $('vNb').onchange = e => upd(() => { c.llibreta = e.target.value; c.regio = ''; });
+  $('vReg').onchange = e => upd(() => c.regio = e.target.value);
+  $('vDisp').onchange = e => upd(() => v.disposicio = e.target.value);
+  $('vAgr').onchange = e => upd(() => v.agruparPer = e.target.value);
+  $('vbar').querySelectorAll('input').forEach(i => i.onkeydown = e => e.stopPropagation());
+  $('vRen').onclick = async () => { const n = await askText('Reanomena la vista', 'Nom', v.nom); if (n) mutate(() => { v.nom = n; }, true); };
+  $('vDel').onclick = async () => { if (await confirmDlg('Eliminar la vista', `S'eliminarà la vista «${esc(v.nom)}». Els elements no s'eliminen.`, 'Elimina')) { mutate(() => { S.st.vistes = S.st.vistes.filter(x => x !== v); }); setView('llenc'); } };
+  const els = Core.filterVista(S.st, v), V = $('vista'); V.innerHTML = '';
+  V.style.flexWrap = v.disposicio === 'grups' ? 'wrap' : 'nowrap'; V.style.flexDirection = v.disposicio === 'llista' ? 'column' : 'row';
+  if (!els.length) { V.innerHTML = '<div class="empty">Cap element compleix aquest criteri. Afluixa algun filtre de la barra.</div>'; return; }
+  if (v.disposicio === 'llista') {
+    V.innerHTML = `<div class="col" style="width:100%;max-width:980px"><div class="cl" style="gap:0;padding:0">${els.map(e => { const n = S.st.llibretes.find(x => x.id === e.llibretaId), r = e.pos && n ? Core.regionAt(S.st, n.id, { x: e.pos.x + 1, y: e.pos.y + 1 }) : null;
+      return `<div class="sr${S.selKind === 'el' && S.sel.has(e.id) ? ' on' : ''}" data-id="${e.id}"><span class="bar" style="background:${TCOL[e.tipus]}"></span><span>${esc(elTitle(e))}</span><span class="dim mono" style="font-size:11px">${esc(e.etiquetes.map(t => '#' + t).join(' '))}</span><span class="w">${e.tasca ? esc(colName(n || nb(), e.tasca.estat)) + ' · ' : ''}${e.pos ? esc((n ? n.nom : '') + (r ? ' › ' + r.nom : '')) : 'safata'}</span></div>`; }).join('')}</div></div>`;
+    V.querySelectorAll('.sr').forEach(d => { d.onclick = ev => setSel('el', [d.dataset.id], ev.shiftKey); d.ondblclick = () => showOnCanvas(d.dataset.id); });
+    return;
+  }
+  let groups;
+  if (v.disposicio === 'kanban') { const n = c.llibreta ? S.st.llibretes.find(x => x.id === c.llibreta) : nb(); groups = new Map(n.columnes.map(k => [k.nom, els.filter(e => e.tasca && e.tasca.estat === k.id)])); }
+  else groups = Core.groupBy(S.st, els, v.agruparPer);
+  const label = k => v.agruparPer === 'tipus' && TIPUS[k] ? TIPUS[k] : v.agruparPer === 'etiqueta' && !k.startsWith('(') ? '#' + k : k;
+  for (const [k, list] of [...groups.entries()].sort((a, b) => b[1].length - a[1].length)) {
+    const g = document.createElement('div'); g.className = 'col'; if (v.disposicio === 'grups') g.style.width = '300px';
+    g.innerHTML = `<div class="ch"><span>${esc(label(k))}</span><span class="n">${list.length}</span></div><div class="cl"></div>`;
+    const cl = g.querySelector('.cl');
+    for (const e of list) { const d = document.createElement('div'); d.dataset.id = e.id; fillFx(d, e, true); if (S.selKind === 'el' && S.sel.has(e.id)) d.classList.add('sel');
+      d.onclick = ev => { if (ev.target.closest('button,a,audio')) return; setSel('el', [e.id], ev.shiftKey); }; d.ondblclick = () => showOnCanvas(e.id); cl.appendChild(d); }
+    V.appendChild(g);
+  }
+}
+HOOKS.menus.push(M => {
+  const vm = M.find(m => m[0] === 'Vista')[1];
+  const list = S.st.vistes.map(v => [v.nom, () => openVista(v.id), '', S.view === 'vista:' + v.id]);
+  vm.splice(2, 0, ['Vistes desades', list.length ? list : [['(cap)', () => {}]]], ['Vista nova…', () => newVistaDlg()]);
+});
+HOOKS.tree.push(n => {
+  if (!S.st.vistes.length || n.id !== nb().id) return '';
+  return '<div class="tlbl" style="padding-left:24px">Vistes</div>' + S.st.vistes.map(v => `<div class="tn${S.view === 'vista:' + v.id ? ' on' : ''}" data-vista="${v.id}" style="padding-left:24px"><span class="tw">▤</span><span>${esc(v.nom)}</span><span class="cnt">${Core.filterVista(S.st, v).length}</span></div>`).join('');
+});
+HOOKS.init.push(() => { const t = $('tree'); t.addEventListener('click', e => { const d = e.target.closest('[data-vista]'); if (d) { e.stopPropagation(); openVista(d.dataset.vista); } }, true); });
+
+// ==== whisper.js ====
+// ---- transcripció local amb Whisper (0.4), només després de consentiment explícit ----
+const WH = { pipe: null, model: null, loading: null };
+const WH_LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
+const WH_MODELS = { tiny: ['onnx-community/whisper-tiny', '≈ 40 MB', 'ràpid, menys precís'], base: ['onnx-community/whisper-base', '≈ 80 MB', 'equilibrat'], small: ['onnx-community/whisper-small', '≈ 250 MB', 'precís, lent en mòbils'] };
+function whOpts() { return Object.assign({ model: 'base', idioma: 'catalan', auto: false, acceptat: false }, S.st.opcions.whisper || {}); }
+async function whisperConsent() {
+  const o = whOpts();
+  const r = await dlg('Transcripció de veu amb Whisper', `<p>La transcripció es fa <b>en aquest dispositiu</b>: l'àudio no surt de l'ordinador. Per fer-ho cal descarregar una sola vegada:</p>
+    <p class="note">1. La biblioteca transformers.js 3.8.1 (Apache-2.0) des de cdn.jsdelivr.net, ≈ 2 MB més el motor ONNX.<br>2. El model Whisper triat (MIT, OpenAI) des de huggingface.co. Després queda a la memòria cau del navegador.</p>
+    <label class="dim">Model</label><select id="wM">${Object.entries(WH_MODELS).map(([k, v]) => `<option value="${k}"${o.model === k ? ' selected' : ''}>${k}: ${v[1]}, ${v[2]}</option>`).join('')}</select>
+    <label class="dim">Idioma</label><select id="wL">${[['catalan', 'Català'], ['spanish', 'Castellà'], ['english', 'Anglès'], ['', 'Detecta\'l']].map(([k, l]) => `<option value="${k}"${o.idioma === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="wA"${o.auto ? ' checked' : ''}> Transcriu automàticament les notes de veu noves</label>`,
+    [{ t: 'Cancel·la', r: null }, { t: 'Accepta i descarrega', pri: true, v: () => ({ model: $('wM').value, idioma: $('wL').value, auto: $('wA').checked }) }]);
+  if (!r) return false;
+  S.st.opcions.whisper = Object.assign(o, r, { acceptat: true }); persist();
+  if (WH.model !== r.model) { WH.pipe = null; WH.model = null; }
+  return true;
+}
+async function whisperPipe() {
+  const o = whOpts();
+  if (WH.pipe && WH.model === o.model) return WH.pipe;
+  if (WH.loading) return WH.loading;
+  WH.loading = (async () => {
+    $('stSync').textContent = 'Carregant Whisper…';
+    const T = await import(/* @vite-ignore */ WH_LIB);
+    T.env.allowLocalModels = false;
+    const pipe = await T.pipeline('automatic-speech-recognition', WH_MODELS[o.model][0], {
+      dtype: 'q8', progress_callback: p => { if (p.status === 'progress' && p.total) $('stSync').textContent = `Whisper ${Math.round(p.loaded / p.total * 100)} %`; } });
+    WH.pipe = pipe; WH.model = o.model; $('stSync').textContent = 'Whisper a punt'; return pipe;
+  })();
+  try { return await WH.loading; } finally { WH.loading = null; }
+}
+async function decode16k(blob) {
+  const buf = await blob.arrayBuffer(), AC = window.AudioContext || window.webkitAudioContext;
+  const ac = new AC({ sampleRate: 16000 }); const ab = await ac.decodeAudioData(buf); ac.close && ac.close();
+  if (ab.numberOfChannels === 1) return ab.getChannelData(0);
+  const a = ab.getChannelData(0), b = ab.getChannelData(1), out = new Float32Array(a.length); for (let i = 0; i < a.length; i++) out[i] = (a[i] + b[i]) / 2; return out;
+}
+async function transcribeEl(el) {
+  if (!el || el.tipus !== 'veu') return;
+  if (!whOpts().acceptat && !await whisperConsent()) return;
+  try {
+    const blob = await DB.blobGet(el.contingut.blobId); if (!blob) return toast('No es troba l\'àudio');
+    toast('Transcrivint…'); const pipe = await whisperPipe(), audio = await decode16k(blob), o = whOpts();
+    const out = await pipe(audio, Object.assign({ task: 'transcribe', chunk_length_s: 30, stride_length_s: 5 }, o.idioma ? { language: o.idioma } : {}));
+    const txt = (Array.isArray(out) ? out.map(x => x.text).join(' ') : out.text || '').trim();
+    mutate(() => { el.contingut.transcripcio = txt; touch(el); }, true);
+    $('stSync').textContent = ''; toast(txt ? 'Transcripció feta' : 'No s\'ha detectat veu');
+  } catch (e) { $('stSync').textContent = ''; dlg('No s\'ha pogut transcriure', `<p>${esc(e.message || e)}</p><p class="note">Cal connexió la primera vegada per descarregar el model. Comprova que el navegador permet carregar cdn.jsdelivr.net i huggingface.co.</p>`, [{ t: 'Tanca', pri: true }]); }
+}
+function autoTranscribe(el) { const o = whOpts(); if (o.acceptat && o.auto) transcribeEl(el); }
+HOOKS.menus.push(M => { M.find(m => m[0] === 'Eines')[1].push('-', ['Transcriu la nota de veu seleccionada', () => { const e = selected()[0]; if (e && e.tipus === 'veu') transcribeEl(e); else toast('Selecciona una nota de veu'); }], ['Opcions de transcripció…', whisperConsent]); });
+HOOKS.legal.push(() => '<p><b>Whisper (opcional).</b> Model de reconeixement de veu d\'OpenAI (llicència MIT), en la conversió ONNX d\'onnx-community, executat localment amb transformers.js (Apache-2.0, Hugging Face). Només es descarrega si ho acceptes.</p>');
+
+// ==== sync.js ====
+// ---- sincronització amb Dropbox (0.4): OAuth PKCE en JS pur, fusió per entitat ----
+const DBX = { busy: false, timer: null };
+const LS = { get: k => { try { return localStorage.getItem('gn_' + k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem('gn_' + k) : localStorage.setItem('gn_' + k, v); } catch (e) {} } };
+const redirectURI = () => location.origin + location.pathname;
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function pkcePair() {
+  const v = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  return { verifier: v, challenge: b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))) };
+}
+function dbxConnected() { return !!LS.get('dbx_refresh'); }
+async function dbxConnect(key) {
+  if (!/^https?:$/.test(location.protocol)) { dlg('Dropbox', '<p>Per connectar Dropbox, l\'app s\'ha d\'obrir des d\'una adreça web (per exemple, GitHub Pages), no com a fitxer local.</p>', [{ t: 'Tanca', pri: true }]); return; }
+  const p = await pkcePair(); LS.set('dbx_key', key); LS.set('dbx_verifier', p.verifier);
+  const u = new URL('https://www.dropbox.com/oauth2/authorize');
+  Object.entries({ client_id: key, response_type: 'code', code_challenge: p.challenge, code_challenge_method: 'S256', token_access_type: 'offline', redirect_uri: redirectURI() }).forEach(([k, v]) => u.searchParams.set(k, v));
+  location.href = u.toString();
+}
+async function dbxToken(params) {
+  const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body: new URLSearchParams(Object.assign({ client_id: LS.get('dbx_key') }, params)) });
+  if (!r.ok) throw new Error('Dropbox ha rebutjat l\'autorització (' + r.status + ')');
+  const j = await r.json(); if (j.refresh_token) LS.set('dbx_refresh', j.refresh_token);
+  LS.set('dbx_access', j.access_token); LS.set('dbx_exp', String(Date.now() + (j.expires_in - 60) * 1000)); return j.access_token;
+}
+async function dbxFinishAuth() {
+  const q = new URLSearchParams(location.search), code = q.get('code'); if (!code || !LS.get('dbx_verifier')) return;
+  history.replaceState(null, '', redirectURI() + (q.has('app') ? '?app' : ''));
+  try { await dbxToken({ code, grant_type: 'authorization_code', code_verifier: LS.get('dbx_verifier'), redirect_uri: redirectURI() }); LS.set('dbx_verifier', null); toast('Dropbox connectat'); dbxSync(); }
+  catch (e) { toast(e.message); }
+}
+async function dbxAccess() {
+  if (LS.get('dbx_access') && +LS.get('dbx_exp') > Date.now()) return LS.get('dbx_access');
+  return dbxToken({ grant_type: 'refresh_token', refresh_token: LS.get('dbx_refresh') });
+}
+async function dbxCall(url, arg, body) {
+  const tok = await dbxAccess();
+  const h = { Authorization: 'Bearer ' + tok, 'Dropbox-API-Arg': JSON.stringify(arg).replace(/[\u007f-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) };
+  if (body !== undefined) h['Content-Type'] = 'application/octet-stream';
+  return fetch(url, { method: 'POST', headers: h, body });
+}
+const dbxDown = path => dbxCall('https://content.dropboxapi.com/2/files/download', { path });
+const dbxUp = (path, body) => dbxCall('https://content.dropboxapi.com/2/files/upload', { path, mode: 'overwrite', mute: true }, body);
+async function dbxSync(quiet) {
+  if (!dbxConnected() || DBX.busy) return; DBX.busy = true; $('stSync').textContent = 'Sincronitzant…';
+  try {
+    let remote = null;
+    const r = await dbxDown('/estat.gnotes.json');
+    if (r.ok) remote = Core.parseImport(await r.text()).state; else if (r.status !== 409) throw new Error('Baixada ' + r.status);
+    if (remote) { const merged = Core.mergeStates(S.st, remote); if (JSON.stringify(merged) !== JSON.stringify(S.st)) { S.undo.push(JSON.stringify(S.st)); S.st = merged; afterLoad(); } }
+    const up = await dbxUp('/estat.gnotes.json', Core.serialize(S.st, {})); if (!up.ok) throw new Error('Pujada ' + up.status);
+    const sent = new Set(JSON.parse(LS.get('dbx_blobs') || '[]')), local = new Set(await DB.blobKeys());
+    for (const e of S.st.elements) { const id = e.contingut && e.contingut.blobId; if (!id) continue;
+      if (local.has(id) && !sent.has(id)) { const b = await DB.blobGet(id); const u = await dbxUp('/blobs/' + id, b); if (u.ok) sent.add(id); }
+      else if (!local.has(id)) { const d = await dbxDown('/blobs/' + id); if (d.ok) { await DB.blobPut(await d.blob(), id); sent.add(id); } } }
+    LS.set('dbx_blobs', JSON.stringify([...sent]));
+    $('stSync').textContent = 'Dropbox ' + new Date().toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' });
+    if (!quiet) toast('Sincronitzat amb Dropbox');
+  } catch (e) { $('stSync').textContent = 'Dropbox: error'; if (!quiet) toast('No s\'ha pogut sincronitzar: ' + e.message); }
+  finally { DBX.busy = false; }
+}
+async function dbxDlg() {
+  const on = dbxConnected();
+  const r = await dlg('Sincronització amb Dropbox', `<p>Sincronitza la safata i les llibretes entre el mòbil i l'ordinador a través del <b>teu</b> Dropbox. Cada canvi es fusiona per element: guanya la modificació més recent.</p>
+    <p class="note">Una sola vegada: crea una app a dropbox.com/developers (tipus «Scoped access», accés «App folder»), activa els permisos files.content.read i files.content.write, i afegeix aquesta adreça de redirecció:<br><span class="mono">${esc(redirectURI())}</span></p>
+    <label class="dim">App key</label><input type="text" id="dxKey" value="${esc(LS.get('dbx_key') || '')}" placeholder="p. ex. abc123def456">
+    <p class="note">${on ? 'Estat: connectat.' : 'Estat: sense connectar.'} El testimoni d'accés es desa només en aquest navegador. Les dades van al teu compte de Dropbox, subjectes a les seves condicions.</p>`,
+    on ? [{ t: 'Tanca', r: null }, { t: 'Desconnecta', dng: true, r: 'off' }, { t: 'Sincronitza ara', pri: true, v: () => 'sync' }]
+       : [{ t: 'Tanca', r: null }, { t: 'Connecta', pri: true, v: () => ({ key: $('dxKey').value.trim() }) }]);
+  if (r === 'off') { ['dbx_refresh', 'dbx_access', 'dbx_exp', 'dbx_blobs'].forEach(k => LS.set(k, null)); $('stSync').textContent = ''; toast('Dropbox desconnectat'); return; }
+  if (r === 'sync') return dbxSync();
+  if (r && r.key) dbxConnect(r.key); else if (r) toast('Cal l\'App key');
+}
+HOOKS.menus.push(M => { M.find(m => m[0] === 'Fitxer')[1].push('-', ['Sincronitza amb Dropbox', () => dbxConnected() ? dbxSync() : dbxDlg(), 'Ctrl+S'], ['Configura Dropbox…', dbxDlg]); });
+HOOKS.init.push(() => {
+  dbxFinishAuth();
+  if (dbxConnected()) { dbxSync(true); DBX.timer = setInterval(() => dbxSync(true), 180000); }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && dbxConnected()) dbxSync(true); });
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); dbxConnected() ? dbxSync() : dbxDlg(); } });
+});
+HOOKS.legal.push(() => '<p><b>Dropbox (opcional).</b> La sincronització fa servir l\'API HTTP de Dropbox amb una app que crees tu mateix, i guarda les dades a la carpeta d\'aquesta app al teu compte. Està subjecta als termes de Dropbox i de la seva API.</p>');
+
+// ==== ui.js ====
+// ---- interfície: menús, eines, arbre, propietats, pestanyes, diàlegs, cerca, teclat, inici ----
+const TOOLS_BASE = [['sel', 'Selecciona (1 o Esc)'], ['pan', 'Mou la vista (H o espai)'], ['text', 'Nota de text (doble clic al llenç)'], '|', ['regio', 'Regió: secció o pàgina (R)'], ['sing', 'Singularitat (S)'], ['enllac', 'Enllaça dos elements (L)']];
+function setTool(t) {
+  S.tool = t; S.linkFrom = null;
+  const st = $('stage'); st.className = st.className.replace(/\btool-\w+/g, '').trim(); st.classList.add('tool-' + t);
+  if (nb().fons && nb().fons.to === 'clar') st.classList.add('clar');
+  document.querySelectorAll('#toolbar .tb').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  const hints = { regio: 'Arrossega per dibuixar una regió. Dins d\'una secció serà una pàgina.', sing: 'Clica on vulguis posar la singularitat.', enllac: 'Clica l\'element d\'origen i després el de destí.', text: 'Clica on vulguis escriure.', proces: 'Clica on vols començar el procés.', llapis: 'Dibuixa amb el llapis. Cada traç és un element.', goma: 'Clica un traç per esborrar-lo.' };
+  $('hint').textContent = hints[t] || ''; $('hint').classList.toggle('hidden', !hints[t]);
+  scheduleDraw();
+}
+function renderToolbar() {
+  const all = [...TOOLS_BASE, ...EXTRA_TOOLS];
+  $('toolbar').innerHTML = all.map(t => t === '|' ? '<div class="tbsep"></div>' : `<button class="tb${S.tool === t[0] ? ' on' : ''}" data-t="${t[0]}" title="${t[1]}" aria-label="${t[1]}">${ico(t[0])}</button>`).join('')
+    + `<div class="tbsep"></div><button class="tb" id="tbFit" title="Ajusta-ho tot a pantalla (Maj+1)">${ico('ajusta')}</button><button class="tb" id="tbKan" title="Kanban">${ico('kanban')}</button>`;
+  $('toolbar').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { setView('llenc'); setTool(b.dataset.t); });
+  $('tbFit').onclick = () => { setView('llenc'); fitAll(); };
+  $('tbKan').onclick = () => setView(S.view === 'kanban' ? 'llenc' : 'kanban');
+}
+
+// ---- menús en cascada ----
+function menuDef() {
+  const n = nb(), f = n.fons || {};
+  const M = [
+    ['Fitxer', [['Llibreta nova', newNotebookDlg], ['Reanomena la llibreta…', renameNotebook], ['Color de la llibreta…', colorNotebook], ['Elimina la llibreta…', deleteNotebook], '-',
+      ['Exporta (.gnotes.json)', exportAll], ['Importa…', importDlg]]],
+    ['Edita', [['Desfés', undo, 'Ctrl+Z'], ['Refés', redo, 'Ctrl+Y'], '-', ['Selecciona-ho tot', selectAll, 'Ctrl+A'], ['Elimina la selecció', deleteSelection, 'Supr'], '-', ['Converteix en tasca / treu-la', toggleTask, 'T'], ['Torna a la safata', unplaceSel]]],
+    ['Insereix', [['Nota de text', () => focusCapture(), 'N'], ['Nota de text al llenç', () => { setView('llenc'); const el = mutate(() => newTextAt(cam())); startEdit(el.id); }], ['Nota de veu', toggleRecord, 'V'], ['Fitxers…', () => $('fileIn').click()], '-',
+      ['Regió (secció o pàgina)', () => { setView('llenc'); setTool('regio'); }, 'R'], ['Singularitat', () => { setView('llenc'); setTool('sing'); }, 'S'], ['Enllaç entre elements', () => { setView('llenc'); setTool('enllac'); }, 'L']]],
+    ['Vista', [['Llenç', () => setView('llenc'), '', S.view === 'llenc'], ['Kanban', () => setView('kanban'), '', S.view === 'kanban'], '-',
+      ['Ajusta-ho tot a pantalla', fitAll, 'Maj+1'], ['Torna on era', camBack, 'Alt+←'], ['Endavant', camFwd, 'Alt+→'], ['Apropa', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 1.25), '+'], ['Allunya', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 0.8), '−'], '-',
+      ['Fons del llenç', [['Net (sense referències)', () => setFons('patro', 'net'), '', !f.patro || f.patro === 'net'], ['Quadrícula', () => setFons('patro', 'quadricula'), '', f.patro === 'quadricula'], ['Línies', () => setFons('patro', 'linies'), '', f.patro === 'linies'], '-',
+        ['Fosc', () => setFons('to', 'fosc'), '', f.to !== 'clar'], ['Clar (paper blanc)', () => setFons('to', 'clar'), '', f.to === 'clar']]], '-',
+      ['Panell de llibretes', () => togglePanel('left'), '', !$('left').classList.contains('closed')], ['Panell de safata', () => togglePanel('right'), '', !$('right').classList.contains('closed')], ['Minimapa', () => { $('mini').classList.toggle('hidden'); drawMini(); }, '', !$('mini').classList.contains('hidden')], '-',
+      ['Pantalla de captura', openCapture]]],
+    ['Tasques', [['Converteix en tasca / treu-la', toggleTask, 'T'], ['Obre el kanban', () => setView('kanban')]]],
+    ['Eines', [['Selecciona', () => setTool('sel'), '1'], ['Mou la vista', () => setTool('pan'), 'H'], ['Nota de text', () => setTool('text')], ['Regió', () => setTool('regio'), 'R'], ['Singularitat', () => setTool('sing'), 'S'], ['Enllaç', () => setTool('enllac'), 'L'], '-', ['Reubica cap a la singularitat', relocateSel]]],
+    ['Ajuda', [['Dreceres de teclat', shortcutsDlg, '?'], ['Avisos legals i de tercers', legalDlg], ['Quant a guaitaNotes', aboutDlg]]]
+  ];
+  HOOKS.menus.forEach(f => f(M));
+  return M;
+}
+function renderMenus() {
+  const mk = items => items.map(it => {
+    if (it === '-') return '<div class="sep"></div>';
+    const [label, act, key, chk] = it;
+    if (Array.isArray(act)) return `<div class="mi sub" tabindex="0">${esc(label)}<div class="drop">${mk(act)}</div></div>`;
+    return `<button class="mi${chk !== undefined ? ' chk' + (chk ? ' on' : '') : ''}" data-a="${MI.push(act) - 1}">${esc(label)}${key ? `<span class="k">${key}</span>` : ''}</button>`;
+  }).join('');
+  const MI = []; MENU_ACTS = MI;
+  $('menubar').innerHTML = menuDef().map(([t, items]) => `<div class="menu"><button>${t}</button><div class="drop">${mk(items)}</div></div>`).join('');
+}
+let MENU_ACTS = [];
+function initMenus() {
+  const bar = $('menubar');
+  bar.addEventListener('click', e => {
+    const top = e.target.closest('.menu>button');
+    if (top) { const m = top.parentElement, was = m.classList.contains('open'); closeMenus(); if (!was) { renderMenus(); [...bar.children].find(x => x.firstChild.textContent === top.textContent).classList.add('open'); } return; }
+    const mi = e.target.closest('[data-a]'); if (mi) { const f = MENU_ACTS[+mi.dataset.a]; closeMenus(); f && f(); }
+  });
+  bar.addEventListener('mouseover', e => { const top = e.target.closest('.menu>button'); if (top && bar.querySelector('.menu.open') && !top.parentElement.classList.contains('open')) { closeMenus(); renderMenus(); [...bar.children].find(x => x.firstChild.textContent === top.textContent).classList.add('open'); } });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#menubar')) closeMenus(); });
+}
+function closeMenus() { document.querySelectorAll('.menu.open').forEach(m => m.classList.remove('open')); }
+function togglePanel(id) { $(id).classList.toggle('closed'); $(id).classList.toggle('hidden', $(id).classList.contains('closed') && innerWidth > 700); setTimeout(resizeCanvas, 0); }
+function setFons(k, v) { mutate(() => { const n = nb(); n.fons = Object.assign({ patro: 'net', to: 'fosc' }, n.fons, { [k]: v }); }, true); setTool(S.tool); }
+
+// ---- arbre ----
+function renderTree() {
+  const T = $('tree'), cur = nb(); let h = '';
+  for (const n of S.st.llibretes) {
+    const open = n.id === cur.id, cnt = S.st.elements.filter(e => e.llibretaId === n.id).length;
+    h += `<div class="tn${open ? ' on' : ''}" data-nb="${n.id}"><span class="tw">${open ? '▾' : '▸'}</span><span class="sw" style="background:${n.color}"></span><span>${esc(n.nom)}</span><span class="cnt">${cnt}</span></div>`;
+    if (!open) continue;
+    const regs = S.st.regions.filter(r => r.llibretaId === n.id);
+    const rec = (pid, lvl) => regs.filter(r => (r.pareId || null) === pid).sort((a, b) => a.forma.y - b.forma.y || a.forma.x - b.forma.x).forEach(r => {
+      const c = S.st.elements.filter(e => e.llibretaId === n.id && e.pos && Core.regionAt(S.st, n.id, { x: e.pos.x + 1, y: e.pos.y + 1 }) === r).length;
+      h += `<div class="tn${S.selKind === 'reg' && S.sel.has(r.id) ? ' on' : ''}" data-reg="${r.id}" style="padding-left:${10 + lvl * 14}px"><span class="sw" style="background:${r.color}"></span><span>${esc(r.nom)}</span><span class="cnt">${c || ''}</span></div>`;
+      rec(r.id, lvl + 1);
+    });
+    rec(null, 1);
+    const sg = S.st.singularitats.filter(s => s.llibretaId === n.id);
+    if (sg.length) { h += '<div class="tlbl" style="padding-left:24px">Singularitats</div>'; sg.forEach(s => h += `<div class="tn sg${S.selKind === 'sing' && S.sel.has(s.id) ? ' on' : ''}" data-sing="${s.id}" style="padding-left:24px"><span class="sw" style="background:${s.color}"></span><span>${esc(s.nom)}</span></div>`); }
+    h += HOOKS.tree.map(f => f(n)).join('');
+  }
+  T.innerHTML = h;
+  T.querySelectorAll('[data-nb]').forEach(d => d.onclick = () => { if (S.nbId !== d.dataset.nb) { S.nbId = d.dataset.nb; S.sel.clear(); S.selKind = null; clearLayer(); persist(); refresh(); applyCam(); } else fitAll(); });
+  T.querySelectorAll('[data-reg]').forEach(d => d.onclick = () => { const r = regById(d.dataset.reg); setView('llenc'); setSel('reg', [r.id], false); flyTo(r.forma); });
+  T.querySelectorAll('[data-sing]').forEach(d => d.onclick = () => { const s = singById(d.dataset.sing); setView('llenc'); setSel('sing', [s.id], false); flyTo({ x: s.pos.x - s.radi, y: s.pos.y - s.radi, w: s.radi * 2, h: s.radi * 2 }); });
+  T.querySelectorAll('[data-vista]').forEach(d => d.onclick = () => setView('vista:' + d.dataset.vista));
+}
+
+// ---- propietats ----
+function renderProps() {
+  const P = $('props'), sel = selected();
+  if (!sel.length) { P.innerHTML = '<div class="ph">Propietats</div><div class="empty">Selecciona un element, una regió o una singularitat per veure\'n les propietats.</div>'; return; }
+  if (sel.length > 1) { P.innerHTML = `<div class="ph">Propietats</div><div class="pf"><span class="full">${sel.length} seleccionats</span><button class="btn full" id="pTask">Converteix en tasca / treu-la</button><button class="btn full" id="pRel">Reubica cap a la singularitat</button><button class="btn dng full" id="pDel">Elimina</button></div>`;
+    $('pTask').onclick = toggleTask; $('pRel').onclick = relocateSel; $('pDel').onclick = deleteSelection; return; }
+  const o = sel[0];
+  if (S.selKind === 'reg') return propsRegion(P, o);
+  if (S.selKind === 'sing') return propsSing(P, o);
+  propsElement(P, o);
+}
+function bindInputs(P, o, map) {
+  for (const [id, fn] of Object.entries(map)) { const i = P.querySelector('#' + id); if (!i) continue;
+    i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && i.tagName !== 'TEXTAREA') i.blur(); };
+    i.onchange = () => mutate(() => { fn(i.type === 'checkbox' ? i.checked : i.value); touch(o); }, true); }
+}
+function propsElement(P, e) {
+  const n = S.st.llibretes.find(x => x.id === e.llibretaId) || nb(), c = e.contingut, t = e.tasca;
+  const reg = e.pos ? Core.regionAt(S.st, n.id, { x: e.pos.x + 1, y: e.pos.y + 1 }) : null;
+  let h = `<div class="ph">${TIPUS[e.tipus]}<span class="sp"></span><span class="dim mono" style="font-weight:400">${e.pos ? esc(reg ? reg.nom : n.nom) : 'safata'}</span></div><div class="pf">`;
+  if (e.tipus === 'text') h += `<textarea id="pMd" class="full" rows="5">${esc(c.md)}</textarea>`;
+  if (['video', 'enllac', 'veu', 'fitxer', 'imatge', 'tinta'].includes(e.tipus)) h += `<label>Títol</label><input type="text" id="pTit" value="${esc(c.titol || (e.tipus === 'fitxer' || e.tipus === 'imatge' ? c.nom : '') || '')}">`;
+  if (e.tipus === 'video') h += `<label>Comença a</label><input type="number" id="pIni" min="0" value="${+c.inici || 0}" title="Segons">`;
+  if (e.tipus === 'video' || e.tipus === 'enllac') h += `<label>URL</label><input type="text" id="pUrl" value="${esc(c.url)}">`;
+  if (e.tipus === 'veu') h += `<label>Transcripció</label><textarea id="pTr" rows="3" placeholder="${typeof transcribeEl === 'function' ? 'Encara no hi ha transcripció' : ''}">${esc(c.transcripcio || '')}</textarea>${typeof transcribeEl === 'function' ? '<button class="btn full" id="pTrBtn">Transcriu amb Whisper</button>' : ''}`;
+  h += `<label>Etiquetes</label><input type="text" id="pTags" value="${esc(e.etiquetes.join(', '))}" placeholder="separades per comes">`;
+  h += `<label>Tasca</label><label style="color:var(--txt)"><input type="checkbox" id="pIsT"${t ? ' checked' : ''}> és una tasca</label>`;
+  if (t) {
+    h += `<label>Estat</label><select id="pEst">${n.columnes.map(col => `<option value="${col.id}"${col.id === t.estat ? ' selected' : ''}>${esc(col.nom)}</option>`).join('')}</select>`;
+    h += `<label>Data</label><input type="date" id="pData" value="${t.data ? new Date(t.data).toISOString().slice(0, 10) : ''}">`;
+    h += `<label>Subtasques</label><div>${t.subtasques.map((s, i) => `<label style="display:flex;gap:6px;align-items:center;color:var(--txt)"><input type="checkbox" data-sub="${i}"${s.fet ? ' checked' : ''}>${esc(s.text)}</label>`).join('')}<input type="text" id="pSub" placeholder="+ subtasca" style="width:100%;margin-top:3px"></div>`;
+  }
+  h += `<div class="row full" style="margin-top:6px">${e.pos ? '<button class="btn" id="pUnp">A la safata</button>' : '<button class="btn pri" id="pPlace">Col·loca</button>'}<button class="btn dng" id="pDel">Elimina</button></div></div>`;
+  P.innerHTML = h;
+  bindInputs(P, e, {
+    pMd: v => { e.contingut.md = v; }, pTit: v => { if (e.tipus === 'fitxer' || e.tipus === 'imatge') e.contingut.nom = v; else e.contingut.titol = v; },
+    pIni: v => { e.contingut.inici = Math.max(0, parseInt(v) || 0); },
+    pUrl: v => { e.contingut.url = v.trim(); if (e.tipus === 'video') { const y = Core.ytParse(v); if (y) e.contingut.videoId = y.id; } },
+    pTr: v => { e.contingut.transcripcio = v; },
+    pTags: v => { e.etiquetes = [...new Set(v.split(',').map(s => s.trim().replace(/^#/, '').toLowerCase()).filter(Boolean))]; },
+    pIsT: v => { if (v) Core.makeTask(e, n); else e.tasca = null; },
+    pEst: v => { if (isDoneCol(n, v) && typeof isBlocked === 'function' && isBlocked(e)) { toast('Aquest pas espera que l\'anterior estigui fet'); return; } Core.setTaskState(S.st, e, v); },
+    pData: v => { e.tasca.data = v ? new Date(v + 'T12:00:00').getTime() : null; },
+    pSub: v => { if (v.trim()) e.tasca.subtasques.push({ text: v.trim(), fet: false }); }
+  });
+  P.querySelectorAll('[data-sub]').forEach(i => i.onchange = () => mutate(() => { e.tasca.subtasques[+i.dataset.sub].fet = i.checked; touch(e); }, true));
+  if ($('pTrBtn')) $('pTrBtn').onclick = () => transcribeEl(e);
+  if ($('pUnp')) $('pUnp').onclick = unplaceSel;
+  if ($('pPlace')) $('pPlace').onclick = () => placeOne(e.id);
+  $('pDel').onclick = deleteSelection;
+}
+function propsRegion(P, r) {
+  const cols = ['#0E7C86', '#5B6B7D', '#A3157F', '#B7791F', '#3F7D4E', '#4F6BD8', '#9A4B3C', '#6E5BA8'];
+  P.innerHTML = `<div class="ph">${r.tipus === 'seccio' ? 'Secció' : 'Pàgina'}</div><div class="pf"><label>Nom</label><input type="text" id="rNom" value="${esc(r.nom)}">
+    <label>Tipus</label><select id="rTip"><option value="seccio"${r.tipus === 'seccio' ? ' selected' : ''}>Secció</option><option value="pagina"${r.tipus === 'pagina' ? ' selected' : ''}>Pàgina</option></select>
+    <label>Color</label><div class="row">${cols.map(c => `<button class="btn" data-c="${c}" style="background:${c};min-width:0;padding:0;${c === r.color ? 'outline:2px solid var(--accent)' : ''}" aria-label="Color ${c}"></button>`).join('')}</div>
+    <label>Posició</label><div class="row"><input type="number" id="rX" value="${r.forma.x}"><input type="number" id="rY" value="${r.forma.y}"></div>
+    <label>Mida</label><div class="row"><input type="number" id="rW" value="${r.forma.w}"><input type="number" id="rH" value="${r.forma.h}"></div>
+    <span class="full note dim" style="font-size:12px">Arrossega el nom per moure-la. Amb Maj, s'hi mou també el contingut. El quadradet de la cantonada la redimensiona.</span>
+    <div class="row full"><button class="btn" id="rFly">Ajusta a pantalla</button><button class="btn dng" id="rDel">Elimina</button></div></div>`;
+  bindInputs(P, r, { rNom: v => r.nom = v, rTip: v => r.tipus = v, rX: v => r.forma.x = +v || 0, rY: v => r.forma.y = +v || 0, rW: v => r.forma.w = Math.max(80, +v || 80), rH: v => r.forma.h = Math.max(60, +v || 60) });
+  P.querySelectorAll('[data-c]').forEach(b => b.onclick = () => mutate(() => { r.color = b.dataset.c; touch(r); }, true));
+  $('rFly').onclick = () => flyTo(r.forma); $('rDel').onclick = deleteSelection;
+}
+function propsSing(P, s) {
+  const cols = ['#A3157F', '#0E7C86', '#B7791F', '#4F6BD8', '#3F7D4E', '#FF5E5E'];
+  P.innerHTML = `<div class="ph">Singularitat</div><div class="pf"><label>Nom</label><input type="text" id="sNom" value="${esc(s.nom)}">
+    <label>Atrau</label><input type="text" id="sEt" value="${esc(s.criteri.etiquetes.join(', '))}" placeholder="etiquetes">
+    <label>Radi</label><input type="range" id="sRad" min="120" max="1600" step="20" value="${s.radi}">
+    <label>Intensitat</label><input type="range" id="sInt" min="0.3" max="1.6" step="0.1" value="${s.intensitat}">
+    <label>Color</label><div class="row">${cols.map(c => `<button class="btn" data-c="${c}" style="background:${c};min-width:0;padding:0;${c === s.color ? 'outline:2px solid var(--accent)' : ''}" aria-label="Color ${c}"></button>`).join('')}</div>
+    <span class="full dim" style="font-size:12px">Atrau les idees amb aquestes etiquetes quan les col·loques. Un cop col·locades, no les mou mai.</span>
+    <div class="row full"><button class="btn" id="sGo">Reubica-hi les seleccionades</button><button class="btn dng" id="sDel">Elimina</button></div></div>`;
+  bindInputs(P, s, { sNom: v => s.nom = v, sEt: v => s.criteri.etiquetes = v.split(',').map(x => Core.norm(x.trim())).filter(Boolean), sRad: v => s.radi = +v, sInt: v => s.intensitat = +v });
+  $('sRad').oninput = e => { s.radi = +e.target.value; scheduleDraw(); }; $('sInt').oninput = e => { s.intensitat = +e.target.value; scheduleDraw(); };
+  P.querySelectorAll('[data-c]').forEach(b => b.onclick = () => mutate(() => { s.color = b.dataset.c; touch(s); }, true));
+  $('sGo').onclick = () => { const els = nbEls().filter(e => Core.bestSingularity(S.st, e) === s); if (!els.length) return toast('No hi ha cap element amb aquestes etiquetes'); setSel('el', els.map(e => e.id), false); relocateSel(); };
+  $('sDel').onclick = deleteSelection;
+}
+function relocateSel() {
+  const els = S.selKind === 'el' ? selected().filter(e => e.pos) : []; if (!els.length) return toast('Selecciona elements del llenç');
+  let n = 0;
+  mutate(() => { for (const e of els) { const s = Core.bestSingularity(S.st, e); if (!s) continue; e.pos = null; e.pos = Core.freeSpotNear(S.st, e.llibretaId, s.pos, e.mida); touch(e); n++; } }, true);
+  toast(n ? `${n} reubicats` : 'Cap element coincideix amb una singularitat');
+}
+function unplaceSel() { const els = S.selKind === 'el' ? selected() : []; if (!els.length) return; mutate(() => els.forEach(e => { e.pos = null; touch(e); }), true); toast('Tornat a la safata'); }
+function selectAll() { if (S.view !== 'llenc') return; setSel('el', nbEls().map(e => e.id), false); }
+
+// ---- vistes i pestanyes ----
+function setView(v) {
+  if (S.editing) finishEdit();
+  S.view = v;
+  $('stage').classList.toggle('hidden', v !== 'llenc'); $('kwrap').classList.toggle('hidden', v !== 'kanban'); $('vwrap').classList.toggle('hidden', !v.startsWith('vista:'));
+  refresh(); if (v === 'llenc') setTimeout(resizeCanvas, 0);
+}
+function renderTabs() {
+  const vs = typeof openVistes === 'function' ? openVistes() : [];
+  $('tabs').innerHTML = `<button class="tab${S.view === 'llenc' ? ' on' : ''}" data-v="llenc">Llenç</button><button class="tab${S.view === 'kanban' ? ' on' : ''}" data-v="kanban">Kanban</button>` +
+    vs.map(v => `<button class="tab${S.view === 'vista:' + v.id ? ' on' : ''}" data-v="vista:${v.id}">${esc(v.nom)}<span class="x" data-close="${v.id}" title="Tanca">×</span></button>`).join('');
+  $('tabs').querySelectorAll('[data-v]').forEach(b => b.onclick = e => { if (e.target.dataset.close) { closeVista(e.target.dataset.close); return; } setView(b.dataset.v); });
+}
+function status() {
+  if (!S.st) return; const c = cam(), r = Core.regionAt(S.st, nb().id, { x: c.x, y: c.y });
+  $('stZoom').textContent = 'zoom ' + Math.round(c.z * 100) + ' %'; $('stReg').textContent = r ? r.nom : nb().nom;
+  $('stCount').textContent = nbEls().length + ' al llenç · ' + trayEls().length + ' a la safata';
+}
+function refresh() {
+  renderTree(); renderTray(); renderProps(); renderTabs();
+  if (S.view === 'llenc') { syncLayer(); scheduleDraw(); }
+  else if (S.view === 'kanban') renderKanban();
+  else if (S.view.startsWith('vista:') && typeof renderVista === 'function') renderVista(S.view.slice(6));
+  for (const el of S.st.elements) if (el.nou) { const d = $('layer').querySelector(`.fx[data-id="${el.id}"]`); delete el.nou; if (d && !reduceMotion()) d.animate([{ transform: 'scale(1.08)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 260, easing: 'ease-out' }); }
+  status();
+}
+
+// ---- llibretes ----
+async function newNotebookDlg() { const nom = await askText('Llibreta nova', 'Nom', ''); if (!nom) return; mutate(() => { const n = Core.newNotebook(nom); S.st.llibretes.push(n); S.nbId = n.id; }); clearLayer(); applyCam(); }
+async function renameNotebook() { const n = nb(), nom = await askText('Reanomena la llibreta', 'Nom', n.nom); if (nom) mutate(() => { n.nom = nom; }); }
+async function colorNotebook() { const n = nb(), c = await askText('Color de la llibreta', 'Color (hex)', n.color); if (c && /^#[0-9a-f]{6}$/i.test(c)) mutate(() => { n.color = c; }); }
+async function deleteNotebook() {
+  if (S.st.llibretes.length <= 1) return toast('Cal com a mínim una llibreta');
+  const n = nb(), k = S.st.elements.filter(e => e.llibretaId === n.id).length;
+  if (!await confirmDlg('Eliminar la llibreta', `S'eliminarà «${esc(n.nom)}» amb ${k} elements, les seves regions i singularitats. Es pot desfer amb Ctrl+Z mentre l'app estigui oberta.`, 'Elimina')) return;
+  mutate(() => { const ids = new Set(S.st.elements.filter(e => e.llibretaId === n.id).map(e => e.id));
+    S.st.elements = S.st.elements.filter(e => !ids.has(e.id)); S.st.enllacos = S.st.enllacos.filter(l => !ids.has(l.origen) && !ids.has(l.desti));
+    S.st.regions = S.st.regions.filter(r => r.llibretaId !== n.id); S.st.singularitats = S.st.singularitats.filter(s => s.llibretaId !== n.id);
+    S.st.llibretes = S.st.llibretes.filter(x => x !== n); tomb(n.id); S.nbId = S.st.llibretes[0].id; });
+  clearLayer(); applyCam();
+}
+
+// ---- diàlegs ----
+function dlg(title, html, buttons) {
+  return new Promise(res => {
+    $('dlgBox').innerHTML = `<h3>${esc(title)}</h3><div class="db">${html}</div><div class="df">${buttons.map((b, i) => `<button class="btn${b.pri ? ' pri' : ''}${b.dng ? ' dng' : ''}" data-i="${i}">${esc(b.t)}</button>`).join('')}</div>`;
+    $('dlg').classList.remove('hidden');
+    const close = v => { $('dlg').classList.add('hidden'); document.removeEventListener('keydown', kd, true); res(v); };
+    const kd = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(null); } else if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') { const p = buttons.findIndex(b => b.pri); if (p >= 0) { e.preventDefault(); e.stopPropagation(); close(buttons[p].v ? buttons[p].v() : true); } } else e.stopPropagation(); };
+    document.addEventListener('keydown', kd, true);
+    $('dlgBox').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const B = buttons[+b.dataset.i]; close(B.v ? B.v() : B.r === undefined ? true : B.r); });
+    $('dlg').onclick = e => { if (e.target === $('dlg')) close(null); };
+    const f = $('dlgBox').querySelector('input,textarea,select'); if (f) { f.focus(); f.select && f.select(); }
+  });
+}
+function askText(title, label, val) { return dlg(title, `<label class="dim">${esc(label)}</label><input type="text" id="dIn" value="${esc(val || '')}">`, [{ t: 'Cancel·la', r: null }, { t: 'D\'acord', pri: true, v: () => $('dIn').value.trim() }]); }
+function askForm(title, fields, note) {
+  return dlg(title, fields.map(f => `<label class="dim">${esc(f.l)}</label><input type="text" id="dF_${f.k}" value="${esc(f.v || '')}" placeholder="${esc(f.ph || '')}">`).join('') + (note ? `<p class="note">${esc(note)}</p>` : ''),
+    [{ t: 'Cancel·la', r: null }, { t: 'D\'acord', pri: true, v: () => Object.fromEntries(fields.map(f => [f.k, $('dF_' + f.k).value.trim()])) }]);
+}
+function confirmDlg(title, html, okText) { return dlg(title, `<p>${html}</p>`, [{ t: 'Cancel·la', r: false }, { t: okText || 'D\'acord', pri: true, dng: true, r: true }]); }
+function aboutDlg() {
+  dlg('Quant a guaitaNotes', `<p><b>guaitaNotes ${VERSION}</b>. Organitza idees, notes, tasques, fitxers i processos en un llenç continu per llibreta, amb captura ràpida i tauler de tasques.</p>
+  <p class="note">© SBS BiM Consulting, Jordi Subirós. Programari lliure sota llicència AGPL-3.0-only. Forma part de la suite Guaita Apps.</p>
+  <p class="note">Les dades es desen només en aquest navegador (IndexedDB). Fes servir Fitxer › Exporta per tenir-ne còpia.</p>`, [{ t: 'Tanca', pri: true }]);
+}
+function legalDlg() {
+  dlg('Avisos legals i de tercers', `<p><b>YouTube.</b> Els vídeos es mostren amb el reproductor oficial incrustat (youtube-nocookie.com) i la miniatura pública de YouTube. guaitaNotes no descarrega vídeos ni àudio. L'ús del reproductor està subjecte a les Condicions del servei de YouTube.</p>
+  <p><b>Fonts.</b> IBM Plex Sans i IBM Plex Mono (SIL Open Font License 1.1), si estan instal·lades al sistema.</p>
+  ${HOOKS.legal.map(f => f()).join('')}
+  <p class="note">guaitaNotes és una aplicació independent. Les marques d'altres productes de notes o de tauler de tasques pertanyen als seus titulars i no s'hi fa referència.</p>`, [{ t: 'Tanca', pri: true }]);
+}
+function shortcutsDlg() {
+  const K = [['N', 'Escriu una idea (safata)'], ['V', 'Comença o atura una nota de veu'], ['Ctrl+V', 'Enganxa text, enllaç, vídeo, imatge o fitxer'], ['Doble clic', 'Nota de text al llenç'], ['T', 'Converteix en tasca'], ['Ctrl+K', 'Cerca'], ['1 / Esc', 'Selecciona'], ['H o espai', 'Mou la vista'], ['R', 'Regió'], ['S', 'Singularitat'], ['L', 'Enllaç'], ['Maj+arrossega', 'Selecció per àrea'], ['Alt+deixa anar', 'Sense imant de singularitat'], ['Maj+1', 'Ajusta-ho tot'], ['Alt+← / →', 'Historial de vista'], ['Supr', 'Elimina'], ['Ctrl+Z / Ctrl+Y', 'Desfés / refés'], ...HOOKS.keysHelp.flatMap(f => f())];
+  dlg('Dreceres de teclat', `<div class="pf" style="padding:0;grid-template-columns:150px 1fr">${K.map(k => `<span class="mono">${k[0]}</span><span>${k[1]}</span>`).join('')}</div>`, [{ t: 'Tanca', pri: true }]);
+}
+function focusCapture() { if ($('right').classList.contains('closed')) togglePanel('right'); $('capText').focus(); }
+
+// ---- cerca ----
+function searchDlg() {
+  dlg('Cerca', `<input type="search" id="sQ" placeholder="Paraules, #etiqueta, URL…"><div id="sres"></div>${typeof saveSearchAsVista === 'function' ? '<button class="btn" id="sVista" style="align-self:flex-start">Obre com a vista</button>' : ''}`, [{ t: 'Tanca', r: null }]);
+  const q = $('sQ'); let sel = 0, res = [];
+  const draw = () => {
+    res = Core.search(S.st, q.value).slice(0, 60);
+    $('sres').innerHTML = res.length ? res.map((e, i) => { const n = S.st.llibretes.find(x => x.id === e.llibretaId); const r = n && e.pos ? Core.regionAt(S.st, n.id, { x: e.pos.x + 1, y: e.pos.y + 1 }) : null;
+      return `<div class="sr${i === sel ? ' on' : ''}" data-i="${i}"><span class="bar" style="background:${TCOL[e.tipus]}"></span><span>${esc(elTitle(e))}</span><span class="w">${e.pos ? esc(n ? n.nom : '') + (r ? ' › ' + esc(r.nom) : '') : 'safata'}</span></div>`; }).join('')
+      : (q.value.trim() ? '<div class="empty">Cap resultat. Prova amb menys paraules.</div>' : '');
+    $('sres').querySelectorAll('.sr').forEach(d => d.onclick = () => go(+d.dataset.i));
+  };
+  const go = i => { const e = res[i]; if (!e) return; $('dlg').classList.add('hidden'); showOnCanvas(e.id); };
+  q.oninput = () => { sel = 0; draw(); };
+  q.onkeydown = e => { if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, res.length - 1); draw(); e.preventDefault(); } else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); draw(); e.preventDefault(); } else if (e.key === 'Enter') { e.preventDefault(); go(sel); } };
+  if ($('sVista')) $('sVista').onclick = () => { $('dlg').classList.add('hidden'); saveSearchAsVista(q.value); };
+}
+
+// ---- exportar / importar ----
+async function collectBlobs(st) {
+  const ids = new Set(st.elements.map(e => e.contingut && e.contingut.blobId).filter(Boolean)), out = {};
+  for (const id of ids) { const b = await DB.blobGet(id); if (b) out[id] = await b64FromBlob(b); }
+  return out;
+}
+async function exportAll() {
+  const txt = Core.serialize(S.st, await collectBlobs(S.st));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
+  a.download = `guaitaNotes_${new Date().toISOString().slice(0, 10)}.gnotes.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Exportat');
+}
+function importDlg() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,.gnotes.json,application/json';
+  i.onchange = async () => { const f = i.files[0]; if (!f) return; await importText(await f.text()); };
+  i.click();
+}
+async function importText(txt) {
+  let r; try { r = Core.parseImport(txt); } catch (e) { dlg('No s\'ha pogut importar', `<p>El fitxer no és una còpia de guaitaNotes vàlida. Les teves dades actuals no han canviat.</p><p class="note">${esc(e.message)}</p>`, [{ t: 'Tanca', pri: true }]); return false; }
+  const ok = await confirmDlg('Importar', `El fitxer té ${r.state.llibretes.length} llibretes i ${r.state.elements.length} elements. Substituirà tot el contingut actual. Es pot desfer amb Ctrl+Z.`, 'Substitueix');
+  if (!ok) return false;
+  for (const [id, d] of Object.entries(r.blobs)) await DB.blobPut(await blobFromB64(d), id);
+  S.undo.push(JSON.stringify(S.st)); S.st = r.state; S.nbId = S.st.llibretes[0].id; afterLoad(); applyCam(); toast('Importat'); return true;
+}
+
+// ---- teclat ----
+function initKeys() {
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable=true]')) return;
+    if (!$('dlg').classList.contains('hidden')) return;
+    const k = e.key, ctrl = e.ctrlKey || e.metaKey;
+    if (k === ' ' && S.view === 'llenc') { S.space = true; $('stage').classList.add('pan'); e.preventDefault(); return; }
+    if (ctrl && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if (ctrl && k.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+    if (ctrl && k.toLowerCase() === 'k') { e.preventDefault(); searchDlg(); return; }
+    if (ctrl && k.toLowerCase() === 'a') { e.preventDefault(); selectAll(); return; }
+    if (ctrl || e.altKey && !['ArrowLeft', 'ArrowRight'].includes(k)) return;
+    if (e.altKey && k === 'ArrowLeft') { camBack(); return; } if (e.altKey && k === 'ArrowRight') { camFwd(); return; }
+    if (HOOKS.keys.some(f => f(e))) return;
+    const map = { n: focusCapture, v: toggleRecord, t: toggleTask, h: () => setTool('pan'), r: () => setTool('regio'), s: () => setTool('sing'), l: () => setTool('enllac'), '1': () => setTool('sel'), '?': shortcutsDlg, '+': () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 1.25), '-': () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 0.8), '!': fitAll };
+    if (k === 'Escape') { setTool('sel'); clearSel(); S.linkFrom = null; return; }
+    if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); deleteSelection(); return; }
+    if (e.shiftKey && e.code === 'Digit1') { fitAll(); return; }
+    const f = map[k.toLowerCase()]; if (f) { e.preventDefault(); f(); }
+  });
+  document.addEventListener('keyup', e => { if (e.key === ' ') { S.space = false; $('stage').classList.remove('pan'); } });
+}
+
+// ---- inici ----
+function seedState() {
+  const st = Core.newState(), n = st.llibretes[0];
+  const s = Core.newRegion(n.id, null, 'seccio', 'Comença aquí', { x: -520, y: -300, w: 1040, h: 600 }); st.regions.push(s);
+  const g = Core.newSingularity(n.id, 'Idees', { x: 260, y: 40 }, ['idea']); g.radi = 300; st.singularitats.push(g);
+  const t = Core.newElement('text', { md: 'Benvingut a guaitaNotes.\nPrem N per capturar una idea: va a la safata.\nCol·loca-la al llenç. Les etiquetes #idea cauen a prop de la singularitat «Idees».\nDoble clic al llenç per escriure-hi directament.' }, { x: -480, y: -240 });
+  t.llibretaId = n.id; t.mida = { w: 330, h: 150 }; st.elements.push(t);
+  return st;
+}
+async function init() {
+  $('verBtn').textContent = 'v' + VERSION; $('verBtn').onclick = aboutDlg; $('sbsBtn').onclick = aboutDlg; $('searchBtn').onclick = searchDlg;
+  await DB.open();
+  let st = null; try { const raw = await DB.load(); if (raw) st = Core.parseImport(JSON.stringify({ format: Core.FORMAT, state: JSON.parse(raw) })).state; } catch (e) { st = null; }
+  S.st = st || seedState(); S.nbId = S.st.llibretes[0].id; S.st.versio = VERSION;
+  HOOKS.migrate.forEach(f => f(S.st));
+  renderToolbar(); initMenus(); renderMenus(); initStage(); initCapture(); initKeys(); setTool('sel');
+  $('addNb').onclick = newNotebookDlg;
+  HOOKS.init.forEach(f => f());
+  if (innerWidth < 700) { $('left').classList.add('closed'); $('right').classList.add('closed'); }
+  resizeCanvas(); refresh(); persist();
+  if (/[?&]captura\b/.test(location.search) || (innerWidth < 700 && !/[?&]app\b/.test(location.search))) openCapture();
+}
+window.addEventListener('DOMContentLoaded', init);
+
+</script></body></html>

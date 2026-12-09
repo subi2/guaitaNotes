@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // guaitaNotes — nucli pur (model, regles d'espai, cerca, import/export)
 // © SBS BiM Consulting, Jordi Subirós
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const FORMAT = 'guaitaNotes';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -194,6 +194,27 @@ function groupBy(st, els, camp) {
   return m;
 }
 
+// ---- sincronització (0.4): fusió per entitat, l'última modificació guanya ----
+function mergeStates(L, R) {
+  const tombs = new Map();
+  for (const t of [...(L.esborrats || []), ...(R.esborrats || [])]) if (!tombs.has(t.id) || tombs.get(t.id) < t.t) tombs.set(t.id, t.t);
+  const stamp = o => o.modificat || o.modificada || 0;
+  const mergeArr = (a, b) => {
+    const m = new Map();
+    for (const o of [...(a || []), ...(b || [])]) { const cur = m.get(o.id); if (!cur || stamp(o) > stamp(cur)) m.set(o.id, o); }
+    return [...m.values()].filter(o => !(tombs.has(o.id) && tombs.get(o.id) >= stamp(o)));
+  };
+  const out = JSON.parse(JSON.stringify(L));
+  for (const k of ['llibretes', 'regions', 'singularitats', 'elements', 'enllacos', 'plantilles', 'vistes']) out[k] = JSON.parse(JSON.stringify(mergeArr(L[k], R[k])));
+  if (!out.llibretes.length) out.llibretes = [newNotebook('Llibreta')];
+  const ids = new Set(out.elements.map(e => e.id));
+  out.enllacos = out.enllacos.filter(l => ids.has(l.origen) && ids.has(l.desti));
+  const cut = now() - 90 * 864e5;
+  out.esborrats = [...tombs.entries()].filter(([, t]) => t > cut).map(([id, t]) => ({ id, t }));
+  out.opcions = Object.assign({}, R.opcions || {}, L.opcions || {});
+  return out;
+}
+
 // ---- cerca ----
 function textOf(el) {
   const c = el.contingut || {};
@@ -218,5 +239,5 @@ function parseImport(str) {
 
 const Core = { VERSION, FORMAT, uid, norm, MIDES, newState, newNotebook, newElement, newRegion, newSingularity, newColumns,
   ytParse, classifyPaste, isUrl, rectOf, regionContains, regionAt, overlaps, freeSpotNear, matchCriteria, bestSingularity,
-  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked, newVista, filterVista, groupBy };
+  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked, newVista, filterVista, groupBy, mergeStates };
 if (typeof module !== 'undefined') module.exports = Core;

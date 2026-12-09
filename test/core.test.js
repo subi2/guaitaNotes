@@ -107,3 +107,21 @@ test('vistes: filterVista i groupBy (0.3)', () => {
   const ge = C.groupBy(st, [c], 'etiqueta');
   assert.equal(ge.get('(sense etiqueta)').length, 1);
 });
+
+test('mergeStates: unió, LWW i esborrats (0.4)', () => {
+  const A = C.newState(); const B = JSON.parse(JSON.stringify(A));
+  const nb = A.llibretes[0];
+  const e1 = C.newElement('text', { md: 'local' }, null); e1.modificat = 100; A.elements.push(e1);
+  const e1r = JSON.parse(JSON.stringify(e1)); e1r.contingut.md = 'remot nou'; e1r.modificat = 200; B.elements.push(e1r);
+  const e2 = C.newElement('text', { md: 'només remot' }, null); B.elements.push(e2);
+  const e3 = C.newElement('text', { md: 'esborrat al remot' }, null); e3.modificat = 50; A.elements.push(e3);
+  B.esborrats.push({ id: e3.id, t: 60 });
+  const e4 = C.newElement('text', { md: 'només local' }, null); A.elements.push(e4);
+  const M = C.mergeStates(A, B);
+  assert.equal(M.elements.find(e => e.id === e1.id).contingut.md, 'remot nou');
+  assert.ok(M.elements.find(e => e.id === e2.id));
+  assert.ok(M.elements.find(e => e.id === e4.id));
+  assert.equal(M.elements.find(e => e.id === e3.id), undefined);
+  assert.equal(M.llibretes.length, 1);
+  assert.equal(M.llibretes[0].id, nb.id);
+});
