@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// guaitaNotes — nucli pur (model, regles d'espai, cerca, import/export)
+// © SBS BiM Consulting, Jordi Subirós
+const VERSION = '0.1.0';
+const FORMAT = 'guaitaNotes';
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const now = () => Date.now();
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const MIDES = {
+  text: { w: 220, h: 96 }, veu: { w: 230, h: 70 }, video: { w: 320, h: 214 }, enllac: { w: 240, h: 70 },
+  fitxer: { w: 230, h: 70 }, imatge: { w: 260, h: 180 }, tinta: { w: 100, h: 100 }
+};
+
+function newColumns() {
+  return [{ id: uid(), nom: 'Per fer' }, { id: uid(), nom: 'En curs' }, { id: uid(), nom: 'Fet', fet: true }];
+}
+function newNotebook(nom) {
+  return { id: uid(), nom: nom || 'Llibreta', color: '#0E7C86', camera: { x: 0, y: 0, z: 1 }, columnes: newColumns(),
+    fons: { patro: 'net', to: 'fosc' }, creada: now(), modificada: now() };
+}
+function newState() {
+  return { format: FORMAT, versio: VERSION, llibretes: [newNotebook('Primera llibreta')], regions: [], singularitats: [],
+    elements: [], enllacos: [], plantilles: [], vistes: [], esborrats: [], opcions: {} };
+}
+function newElement(tipus, contingut, pos) {
+  const m = MIDES[tipus] || MIDES.text;
+  return { id: uid(), llibretaId: null, tipus, pos: pos ? { x: pos.x, y: pos.y } : null, mida: { w: m.w, h: m.h },
+    contingut: contingut || {}, etiquetes: [], tasca: null, creat: now(), modificat: now() };
+}
+function newRegion(llibretaId, pareId, tipus, nom, r) {
+  return { id: uid(), llibretaId, pareId: pareId || null, tipus, nom, color: tipus === 'seccio' ? '#0E7C86' : '#5B6B7D',
+    forma: { tipus: 'rect', x: r.x, y: r.y, w: r.w, h: r.h }, ordre: now(), modificat: now() };
+}
+function newSingularity(llibretaId, nom, pos, etiquetes) {
+  return { id: uid(), llibretaId, nom, pos: { x: pos.x, y: pos.y }, radi: 420, intensitat: 1,
+    criteri: { etiquetes: (etiquetes || []).map(norm), tipus: [] }, color: '#A3157F', modificat: now() };
+}
+
+// ---- YouTube i enganxat ----
+function parseT(t) {
+  if (!t) return 0;
+  if (/^\d+$/.test(t)) return +t;
+  const m = String(t).match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
+  return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+}
+function ytParse(str) {
+  const s = String(str || '').trim();
+  if (/\s/.test(s)) return null;
+  let u; try { u = new URL(s); } catch (e) { return null; }
+  const h = u.hostname.replace(/^www\.|^m\./, '');
+  let id = null;
+  if (h === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+  else if (h === 'youtube.com' || h === 'youtube-nocookie.com') {
+    if (u.pathname === '/watch') id = u.searchParams.get('v');
+    else { const m = u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/); if (m) id = m[1]; }
+  }
+  if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
+  return { id, start: parseT(u.searchParams.get('t') || u.searchParams.get('start')) };
+}
+function isUrl(s) { if (/\s/.test(s)) return false; try { const u = new URL(s); return /^https?:$/.test(u.protocol); } catch (e) { return false; } }
+function classifyPaste(text) {
+  const s = String(text || '').trim();
+  const yt = ytParse(s);
+  if (yt) return { tipus: 'video', contingut: { url: s, videoId: yt.id, inici: yt.start, titol: '' } };
+  if (isUrl(s)) return { tipus: 'enllac', contingut: { url: s, titol: '' } };
+  return { tipus: 'text', contingut: { md: s } };
+}
+
+// ---- espai ----
+function rectOf(o) { return o.forma ? o.forma : { x: o.pos.x, y: o.pos.y, w: o.mida.w, h: o.mida.h }; }
+function regionContains(r, p) { const f = r.forma; return p.x >= f.x && p.x <= f.x + f.w && p.y >= f.y && p.y <= f.y + f.h; }
+function regionDepth(st, r) { let d = 0, c = r; while (c && c.pareId && d < 50) { c = st.regions.find(x => x.id === c.pareId); d++; } return d; }
+function regionAt(st, nbId, p) {
+  let best = null, bd = -1;
+  for (const r of st.regions) if (r.llibretaId === nbId && regionContains(r, p)) { const d = regionDepth(st, r); if (d > bd) { bd = d; best = r; } }
+  return best;
+}
+function overlaps(a, b, gap) { gap = gap || 0; return a.x < b.x + b.w + gap && a.x + a.w + gap > b.x && a.y < b.y + b.h + gap && a.y + a.h + gap > b.y; }
+function freeSpotNear(st, nbId, c, size) {
+  const occ = st.elements.filter(e => e.llibretaId === nbId && e.pos).map(rectOf);
+  const step = 24;
+  for (let i = 0; i < 4000; i++) {
+    const a = i * 0.5, r = step * a / (2 * Math.PI) * 2.2;
+    const cand = { x: Math.round(c.x + r * Math.cos(a) - size.w / 2), y: Math.round(c.y + r * Math.sin(a) - size.h / 2), w: size.w, h: size.h };
+    if (!occ.some(o => overlaps(cand, o, 12))) return { x: cand.x, y: cand.y };
+  }
+  return { x: c.x, y: c.y };
+}
+function matchCriteria(el, crit) {
+  if (!crit) return true;
+  const tags = (el.etiquetes || []).map(norm);
+  if (crit.etiquetes && crit.etiquetes.length && !crit.etiquetes.some(t => tags.includes(norm(t)))) return false;
+  if (crit.tipus && crit.tipus.length && !crit.tipus.includes(el.tipus)) return false;
+  if (crit.estat && crit.estat.length && !(el.tasca && crit.estat.includes(el.tasca.estat))) return false;
+  if (crit.q && !norm(textOf(el)).includes(norm(crit.q))) return false;
+  return true;
+}
+function bestSingularity(st, el) {
+  const nbId = el.llibretaId;
+  const tags = (el.etiquetes || []).map(norm);
+  let best = null, score = 0;
+  for (const s of st.singularitats) {
+    if (nbId && s.llibretaId !== nbId) continue;
+    const sc = s.criteri.etiquetes.filter(t => tags.includes(t)).length + (s.criteri.tipus.includes(el.tipus) ? 0.5 : 0);
+    if (sc > score) { score = sc; best = s; }
+  }
+  return best;
+}
+function magnetPull(st, el, p) {
+  const s = bestSingularity(st, el);
+  if (!s) return { x: p.x, y: p.y };
+  const dx = p.x - s.pos.x, dy = p.y - s.pos.y, d = Math.hypot(dx, dy);
+  if (d > s.radi || d < 1) return { x: p.x, y: p.y };
+  const k = 0.35 * s.intensitat * (1 - d / s.radi);
+  return { x: Math.round(p.x - dx * k), y: Math.round(p.y - dy * k) };
+}
+function isoField(sings, x, y) {
+  let v = 0;
+  for (const s of sings) { const d2 = ((x - s.pos.x) ** 2 + (y - s.pos.y) ** 2) / (s.radi * s.radi); v += s.intensitat * Math.exp(-d2 * 2.2); }
+  return v;
+}
+
+// ---- tasques ----
+function makeTask(el, nb) { if (!el.tasca) el.tasca = { estat: nb.columnes[0].id, data: null, ordre: now(), subtasques: [], procesId: null, pas: null }; el.modificat = now(); return el; }
+function columnTasks(st, nb, colId) {
+  return st.elements.filter(e => e.tasca && e.llibretaId === nb.id && e.tasca.estat === colId).sort((a, b) => a.tasca.ordre - b.tasca.ordre);
+}
+function setTaskState(st, el, colId, idx) {
+  const nb = st.llibretes.find(n => n.id === el.llibretaId) || st.llibretes[0];
+  const list = columnTasks(st, nb, colId).filter(e => e !== el);
+  idx = Math.max(0, Math.min(idx == null ? list.length : idx, list.length));
+  list.splice(idx, 0, el);
+  list.forEach((e, i) => { e.tasca.ordre = i; });
+  el.tasca.estat = colId; el.modificat = now();
+}
+function removeColumn(st, nb, colId) {
+  if (nb.columnes.length <= 1) return false;
+  nb.columnes = nb.columnes.filter(c => c.id !== colId);
+  for (const e of st.elements) if (e.tasca && e.llibretaId === nb.id && e.tasca.estat === colId) { e.tasca.estat = nb.columnes[0].id; e.modificat = now(); }
+  return true;
+}
+
+// ---- cerca ----
+function textOf(el) {
+  const c = el.contingut || {};
+  return [c.md, c.titol, c.url, c.nom, c.transcripcio, (el.etiquetes || []).join(' ')].filter(Boolean).join(' ');
+}
+function search(st, q) {
+  const n = norm(q).trim(); if (!n) return [];
+  const words = n.split(/\s+/);
+  return st.elements.filter(e => { const t = norm(textOf(e)); return words.every(w => t.includes(w)); });
+}
+
+// ---- import / export ----
+function serialize(st, blobs) { return JSON.stringify({ format: FORMAT, versio: VERSION, desat: new Date().toISOString(), state: st, blobs: blobs || {} }); }
+function parseImport(str) {
+  let o; try { o = JSON.parse(str); } catch (e) { throw new Error('format: no és JSON'); }
+  if (!o || o.format !== FORMAT || !o.state || !Array.isArray(o.state.llibretes) || !Array.isArray(o.state.elements)) throw new Error('format: no és un fitxer de guaitaNotes');
+  const s = o.state;
+  for (const k of ['regions', 'singularitats', 'enllacos', 'plantilles', 'vistes', 'esborrats']) if (!Array.isArray(s[k])) s[k] = [];
+  if (!s.opcions) s.opcions = {};
+  return { state: s, blobs: o.blobs || {} };
+}
+
+const Core = { VERSION, FORMAT, uid, norm, MIDES, newState, newNotebook, newElement, newRegion, newSingularity, newColumns,
+  ytParse, classifyPaste, isUrl, rectOf, regionContains, regionAt, overlaps, freeSpotNear, matchCriteria, bestSingularity,
+  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport };
+if (typeof module !== 'undefined') module.exports = Core;

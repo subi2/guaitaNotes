@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const C = require('../src/core.js');
+
+test('ytParse: formats habituals', () => {
+  assert.deepEqual(C.ytParse('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), { id: 'dQw4w9WgXcQ', start: 0 });
+  assert.deepEqual(C.ytParse('https://youtu.be/dQw4w9WgXcQ?t=42'), { id: 'dQw4w9WgXcQ', start: 42 });
+  assert.deepEqual(C.ytParse('https://www.youtube.com/shorts/dQw4w9WgXcQ'), { id: 'dQw4w9WgXcQ', start: 0 });
+  assert.deepEqual(C.ytParse('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1m30s'), { id: 'dQw4w9WgXcQ', start: 90 });
+  assert.equal(C.ytParse('mira això https://youtu.be/dQw4w9WgXcQ és bo'), null);
+  assert.equal(C.ytParse('https://example.com'), null);
+});
+
+test('classifyPaste', () => {
+  assert.equal(C.classifyPaste('https://youtu.be/dQw4w9WgXcQ').tipus, 'video');
+  assert.equal(C.classifyPaste('  https://guaita.cat/x ').tipus, 'enllac');
+  const t = C.classifyPaste('idea: https://youtu.be/dQw4w9WgXcQ');
+  assert.equal(t.tipus, 'text');
+  assert.equal(t.contingut.md, 'idea: https://youtu.be/dQw4w9WgXcQ');
+});
+
+test('freeSpotNear no solapa', () => {
+  const st = C.newState(); const nb = st.llibretes[0];
+  for (const x of [0, 240, -240]) { const e = C.newElement('text', { md: 'a' }, { x, y: 0 }); e.llibretaId = nb.id; st.elements.push(e); }
+  const p = C.freeSpotNear(st, nb.id, { x: 0, y: 0 }, { w: 220, h: 90 });
+  const els = st.elements.filter(e => e.pos);
+  for (const e of els) {
+    const ov = p.x < e.pos.x + e.mida.w && p.x + 220 > e.pos.x && p.y < e.pos.y + e.mida.h && p.y + 90 > e.pos.y;
+    assert.equal(ov, false);
+  }
+});
+
+test('regionAt retorna la més profunda', () => {
+  const st = C.newState(); const nb = st.llibretes[0];
+  const s = C.newRegion(nb.id, null, 'seccio', 'S', { x: 0, y: 0, w: 1000, h: 1000 });
+  const p = C.newRegion(nb.id, s.id, 'pagina', 'P', { x: 100, y: 100, w: 200, h: 200 });
+  st.regions.push(s, p);
+  assert.equal(C.regionAt(st, nb.id, { x: 150, y: 150 }).id, p.id);
+  assert.equal(C.regionAt(st, nb.id, { x: 900, y: 900 }).id, s.id);
+  assert.equal(C.regionAt(st, nb.id, { x: 2000, y: 0 }), null);
+});
+
+test('removeColumn passa les tasques a la primera', () => {
+  const st = C.newState(); const nb = st.llibretes[0];
+  const e = C.newElement('text', { md: 't' }, null); e.llibretaId = nb.id;
+  C.makeTask(e, nb); C.setTaskState(st, e, nb.columnes[1].id, 0); st.elements.push(e);
+  C.removeColumn(st, nb, nb.columnes[1].id);
+  assert.equal(e.tasca.estat, nb.columnes[0].id);
+  assert.equal(nb.columnes.length, 2);
+});
+
+test('parseImport rebutja formats estranys', () => {
+  assert.throws(() => C.parseImport('{}'), /format/);
+  assert.throws(() => C.parseImport('no json'), /format/);
+  const st = C.newState();
+  const back = C.parseImport(C.serialize(st, {}));
+  assert.equal(back.state.llibretes.length, 1);
+});
+
+test('search ignora accents i majúscules', () => {
+  const st = C.newState();
+  const e = C.newElement('text', { md: 'Reunió amb SBS' }, null); st.elements.push(e);
+  assert.equal(C.search(st, 'reunio').length, 1);
+  assert.equal(C.search(st, 'xyz').length, 0);
+});
+
+test('bestSingularity i magnetPull', () => {
+  const st = C.newState(); const nb = st.llibretes[0];
+  const s = C.newSingularity(nb.id, 'SBS', { x: 1000, y: 0 }, ['sbs']); st.singularitats.push(s);
+  const e = C.newElement('text', { md: 'x' }, null); e.etiquetes = ['SBS']; e.llibretaId = nb.id;
+  assert.equal(C.bestSingularity(st, e).id, s.id);
+  const p = C.magnetPull(st, e, { x: 1100, y: 0 });
+  assert.ok(p.x < 1100 && p.x > 1000);
+  assert.deepEqual(C.magnetPull(st, e, { x: 5000, y: 0 }), { x: 5000, y: 0 });
+});
