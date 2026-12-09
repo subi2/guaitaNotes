@@ -1,0 +1,38 @@
+<header>
+  <div class="brand" title="guaitaNotes"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#111318"/><polygon points="110,250 250,250 250,110 110,170" fill="#D7F74A"/><polygon points="262,250 402,250 402,170 262,110" fill="#FF2DCB"/><rect x="110" y="262" width="140" height="140" fill="#00E5FF"/><rect x="262" y="262" width="140" height="140" fill="#FFE100"/></svg><span>guaita<b>Notes</b></span></div>
+  <button class="ver" id="verBtn" title="Quant a guaitaNotes"></button>
+  <nav id="menubar"></nav>
+  <button class="hsearch" id="searchBtn"><span>Cerca a totes les llibretes</span><span class="k">Ctrl+K</span></button>
+  <button class="sbs" id="sbsBtn">SBS BiM Consulting</button>
+</header>
+<div id="main">
+  <div id="toolbar"></div>
+  <aside id="left">
+    <div class="ph">Llibretes<span class="sp"></span><button class="ib" id="addNb" title="Llibreta nova">+</button></div>
+    <div id="tree" class="scroll"></div>
+  </aside>
+  <section id="center">
+    <div id="tabs"></div>
+    <div id="stage"><canvas id="cv"></canvas><div id="layer"></div><canvas id="mini" width="180" height="120" title="Minimapa: clica per anar-hi"></canvas><div id="hint" class="hidden"></div></div>
+    <div id="kwrap" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:0"><div id="kbar"></div><div id="kanban"></div></div>
+    <div id="vwrap" class="hidden" style="flex:1;display:flex;flex-direction:column;min-height:0"><div id="vbar"></div><div id="vista"></div></div>
+  </section>
+  <aside id="right">
+    <div id="cap">
+      <textarea id="capText" placeholder="Escriu una idea o enganxa un enllaç. Enter desa, Maj+Enter fa un salt de línia."></textarea>
+      <div class="caprow">
+        <button class="cbtn" id="capSave" title="Desa a la safata (Enter)"></button>
+        <button class="cbtn" id="capVoice" title="Nota de veu (V)"></button>
+        <button class="cbtn" id="capFile" title="Afegeix fitxers"></button>
+      </div>
+      <input type="file" id="fileIn" multiple class="hidden">
+    </div>
+    <div class="ph">Safata<span class="dim mono" id="trayN"></span><span class="sp"></span><button class="ib" id="placeAll" title="Col·loca-ho tot a la llibreta actual"></button></div>
+    <div id="tray" class="scroll"></div>
+    <div id="props" class="scroll"></div>
+  </aside>
+</div>
+<footer><span id="stZoom"></span><span id="stReg"></span><span id="stCount"></span><span class="sp"></span><span id="stSync"></span><span>AGPL-3.0 · SBS BiM Consulting, Jordi Subirós</span></footer>
+<div id="capt" class="hidden"></div>
+<div id="dlg" class="hidden"><div class="box" id="dlgBox"></div></div>
+<div id="toast" style="opacity:0"></div>
