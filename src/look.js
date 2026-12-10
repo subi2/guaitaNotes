@@ -5,7 +5,7 @@ const MENU_ICONS = { 'Llibreta nova': 'llibreta', 'Reanomena la llibreta…': 't
   'Llenç': 'mapa', 'Kanban': 'kanban', 'Ajusta-ho tot a pantalla': 'ajusta', 'Torna on era': 'desfes', 'Endavant': 'refes', 'Apropa': 'zin', 'Allunya': 'zout', 'Fons del llenç': 'quad', 'Minimapa': 'mapa', 'Pantalla de captura': 'foto', 'Tema de la interfície': 'sol', 'Pantalla d\'inici': 'marca', 'Vistes desades': 'vista', 'Vista nova…': 'vista',
   'Obre el kanban': 'kanban', 'Inicia un procés…': 'proces', 'Plantilles de procés…': 'proces', 'Selecciona': 'sel', 'Mou la vista': 'pan', 'Regió': 'regio', 'Enllaç': 'enllac', 'Procés': 'proces', 'Llapis': 'llapis', 'Goma': 'goma', 'Opcions del llapis…': 'opcions', 'Reubica cap a la singularitat': 'sing',
   'Transcriu la nota de veu seleccionada': 'veu', 'Opcions de transcripció…': 'opcions', 'Sincronitza amb Dropbox': 'sync', 'Configura Dropbox…': 'opcions', 'Dreceres de teclat': 'ajuda', 'Avisos legals i de tercers': 'ajuda', 'Quant a guaitaNotes': 'marca',
-  'Net (sense referències)': 'net', 'Quadrícula': 'quad', 'Línies': 'ratlles', 'Fosc': 'lluna', 'Clar (paper blanc)': 'sol' };
+  'Net (sense referències)': 'net', 'Gravetat de les singularitats': 'sing', 'Isolínies': 'iso', 'Quadrícula': 'quad', 'Línies': 'ratlles', 'Fosc': 'lluna', 'Clar (paper blanc)': 'sol' };
 function theme() { try { return localStorage.getItem('gn_tema') || 'fosc'; } catch (e) { return 'fosc'; } }
 function setTheme(t, alsoCanvas) {
   try { localStorage.setItem('gn_tema', t); } catch (e) {}
@@ -20,6 +20,7 @@ const IBAR = () => [
   ['Organitza', [['tasca', 'Converteix en tasca (T)', toggleTask], ['etiqueta', 'Etiqueta la selecció', tagSelDlg], ['safata', 'Torna a la safata', unplaceSel], ['sing', 'Reubica cap a la singularitat', relocateSel], ['paperera', 'Elimina (Supr)', deleteSelection]]],
   ['Vista', [['mapa', 'Llenç', () => setView('llenc'), () => S.view === 'llenc'], ['kanban', 'Kanban', () => setView('kanban'), () => S.view === 'kanban'], ['vista', 'Vista nova', () => newVistaDlg()], ['ajusta', 'Ajusta-ho tot (Maj+1)', () => { setView('llenc'); fitAll(); }], ['zout', 'Allunya (−)', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 0.8)], ['zin', 'Apropa (+)', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 1.25)]]],
   ['Fons', [['net', 'Fons net', () => setFons('patro', 'net'), () => (nb().fons || {}).patro === 'net' || !(nb().fons || {}).patro], ['quad', 'Quadrícula', () => setFons('patro', 'quadricula'), () => (nb().fons || {}).patro === 'quadricula'], ['ratlles', 'Línies', () => setFons('patro', 'linies'), () => (nb().fons || {}).patro === 'linies'], ['color', 'Paper clar o fosc', () => setFons('to', (nb().fons || {}).to === 'clar' ? 'fosc' : 'clar')]]],
+  ['Singularitats', [['sing', 'Gravetat: activa o desactiva l\'atracció', toggleGravity, () => Core.hasGravity(nb())], ['iso', 'Mostra o amaga les isolínies', toggleIso, () => Core.showIso(nb())]]],
   ['Edició', [['desfes', 'Desfés (Ctrl+Z)', undo], ['refes', 'Refés (Ctrl+Y)', redo], ['cerca', 'Cerca (Ctrl+K)', searchDlg]]]
 ];
 function renderIconbar() {
@@ -33,6 +34,8 @@ function renderIconbar() {
   $('startBtn').onclick = startScreen;
   setTheme(theme());
 }
+function toggleGravity() { const n = nb(); mutate(() => { n.gravetat = !Core.hasGravity(n); }, true); toast(Core.hasGravity(n) ? 'Gravetat activada: les singularitats atrauen les idees' : 'Disposició lliure: les singularitats no atrauen'); }
+function toggleIso() { const n = nb(); mutate(() => { n.isolinies = n.isolinies === false; }, true); toast(n.isolinies === false ? 'Isolínies amagades' : (Core.hasGravity(n) ? 'Isolínies visibles' : 'Isolínies activades: es veuran quan hi hagi gravetat')); }
 function pickFiles(accept) { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; if (accept) i.accept = accept; i.onchange = () => i.files.length && captureFiles([...i.files]); i.click(); }
 async function tagSelDlg() {
   const els = S.selKind === 'el' ? selected() : []; if (!els.length) return toast('Selecciona un element');
@@ -56,6 +59,7 @@ function startScreen() {
 }
 HOOKS.menus.push(M => {
   const v = M.find(m => m[0] === 'Vista')[1];
+  v.splice(v.findIndex(x => Array.isArray(x) && x[0] === 'Fons del llenç') + 1, 0, ['Gravetat de les singularitats', toggleGravity, '', Core.hasGravity(nb())], ['Isolínies', toggleIso, '', nb().isolinies !== false]);
   v.push('-', ['Tema de la interfície', [['Fosc', () => setTheme('fosc', true), '', theme() !== 'clar'], ['Clar', () => setTheme('clar', true), '', theme() === 'clar']]], ['Pantalla d\'inici', startScreen]);
 });
 HOOKS.init.push(() => {

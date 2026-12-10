@@ -20,6 +20,7 @@ function ribbonDef() {
       ['Mode', [['mapa', 'Llenç', () => setView('llenc'), '', () => S.view === 'llenc'], ['kanban', 'Kanban', () => setView('kanban'), '', () => S.view === 'kanban']]],
       ['Zoom', [['ajusta', 'Ajusta', () => { setView('llenc'); fitAll(); }, 'Maj+1'], ['zin', 'Apropa', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 1.25)], ['zout', 'Allunya', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 0.8)], ['desfes', 'On era', camBack]]],
       ['Fons', [['net', 'Net', () => setFons('patro', 'net'), '', () => !(nb().fons || {}).patro || nb().fons.patro === 'net'], ['quad', 'Quadrícula', () => setFons('patro', 'quadricula'), '', () => (nb().fons || {}).patro === 'quadricula'], ['ratlles', 'Línies', () => setFons('patro', 'linies'), '', () => (nb().fons || {}).patro === 'linies']]],
+      ['Singularitats', [['sing', 'Gravetat', toggleGravity, '', () => Core.hasGravity(nb())], ['iso', 'Isolínies', toggleIso, '', () => Core.showIso(nb())]]],
       ['Aspecte', [[theme() === 'clar' ? 'lluna' : 'sol', theme() === 'clar' ? 'Fosc' : 'Clar', () => setTheme(theme() === 'clar' ? 'fosc' : 'clar', true)], ['mapa', 'Minimapa', () => { $('mini').classList.toggle('hidden'); drawMini(); }], ['llibreta', 'Panells', () => { togglePanel('left'); togglePanel('right'); }]]]]],
     comparteix: ['Comparteix', [
       ['Còpia', [['exporta', 'Exporta', exportAll], ['importa', 'Importa', importDlg]]],

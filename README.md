@@ -17,8 +17,8 @@
 ```bash
 node build.js                      # out/guaitaNotes_v<versió>[_EN|-prova_moderna].html
 node --test test/*.test.js         # nucli · core
-python3 test/ui_test.py 0.7.0      # interfície clàssica · classic UI (Playwright)
-python3 test/ui_modern.py 0.7.0    # UI moderna · modern UI
+python3 test/ui_test.py 0.8.0      # interfície clàssica · classic UI (Playwright)
+python3 test/ui_modern.py 0.8.0    # UI moderna · modern UI
 ```
 
 ## Opcionals amb xarxa · Optional network features

@@ -80,7 +80,7 @@ function renderTree() {
     });
     rec(null, 1);
     const sg = S.st.singularitats.filter(s => s.llibretaId === n.id);
-    if (sg.length) { h += '<div class="tlbl" style="padding-left:24px">Singularitats</div>'; sg.forEach(s => h += `<div class="tn sg${S.selKind === 'sing' && S.sel.has(s.id) ? ' on' : ''}" data-sing="${s.id}" style="padding-left:24px"><span class="sw" style="background:${esc(s.color)}"></span><span>${esc(s.nom)}</span></div>`); }
+    if (sg.length) { h += `<div class="tlbl" style="padding-left:24px">${Core.hasGravity(n) ? 'Singularitats' : 'Singularitats (sense gravetat)'}</div>`; sg.forEach(s => h += `<div class="tn sg${S.selKind === 'sing' && S.sel.has(s.id) ? ' on' : ''}" data-sing="${s.id}" style="padding-left:24px"><span class="sw" style="background:${esc(s.color)}"></span><span>${esc(s.nom)}</span></div>`); }
     h += HOOKS.tree.map(f => f(n)).join('');
   }
   T.innerHTML = h;
@@ -161,9 +161,12 @@ function propsSing(P, s) {
     <label>Radi</label><input type="range" id="sRad" min="120" max="1600" step="20" value="${s.radi}">
     <label>Intensitat</label><input type="range" id="sInt" min="0.3" max="1.6" step="0.1" value="${s.intensitat}">
     <label>Color</label><div class="row">${cols.map(c => `<button class="btn" data-c="${c}" style="background:${c};min-width:0;padding:0;${c === s.color ? 'outline:2px solid var(--accent)' : ''}" aria-label="Color ${c}"></button>`).join('')}</div>
-    <span class="full dim" style="font-size:12px">Atrau les idees amb aquestes etiquetes quan les col·loques. Un cop col·locades, no les mou mai.</span>
+    <label>Isolínies</label><div class="row"><input type="color" id="sIso" value="${esc(s.colorIso || s.color)}" title="Color de les isolínies" style="flex:0 0 44px;height:26px;padding:1px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2)"><button class="btn" id="sIsoR">Com el punt</button></div>
+    <span class="full dim" style="font-size:12px">${Core.hasGravity(nb()) ? 'Atrau les idees amb aquestes etiquetes quan les col·loques. Un cop col·locades, no les mou mai.' : 'Aquesta llibreta és de disposició lliure: la singularitat no atrau. Activa la gravetat al menú Vista.'}</span>
     <div class="row full"><button class="btn" id="sGo">Reubica-hi les seleccionades</button><button class="btn dng" id="sDel">Elimina</button></div></div>`;
   bindInputs(P, s, { sNom: v => s.nom = v, sEt: v => s.criteri.etiquetes = v.split(',').map(x => Core.norm(x.trim())).filter(Boolean), sRad: v => s.radi = +v, sInt: v => s.intensitat = +v });
+  $('sIso').oninput = e => { s.colorIso = e.target.value; scheduleDraw(); }; $('sIso').onchange = e => mutate(() => { s.colorIso = e.target.value; touch(s); }, true);
+  $('sIsoR').onclick = () => mutate(() => { delete s.colorIso; touch(s); }, true);
   $('sRad').oninput = e => { s.radi = +e.target.value; scheduleDraw(); }; $('sInt').oninput = e => { s.intensitat = +e.target.value; scheduleDraw(); };
   P.querySelectorAll('[data-c]').forEach(b => b.onclick = () => mutate(() => { s.color = b.dataset.c; touch(s); }, true));
   $('sGo').onclick = () => { const els = nbEls().filter(e => Core.bestSingularity(S.st, e) === s); if (!els.length) return toast('No hi ha cap element amb aquestes etiquetes'); setSel('el', els.map(e => e.id), false); relocateSel(); };

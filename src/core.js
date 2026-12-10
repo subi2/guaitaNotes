@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // guaitaNotes — nucli pur (model, regles d'espai, cerca, import/export)
 // © SBS BiM Consulting, Jordi Subirós
-const VERSION = '0.7.0';
+const VERSION = '0.8.0';
 const FORMAT = 'guaitaNotes';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -98,8 +98,11 @@ function matchCriteria(el, crit) {
   if (crit.q && !norm(textOf(el)).includes(norm(crit.q))) return false;
   return true;
 }
+const hasGravity = nb => !nb || nb.gravetat !== false;
+const showIso = nb => hasGravity(nb) && nb.isolinies !== false;
 function bestSingularity(st, el) {
   const nbId = el.llibretaId;
+  if (nbId && !hasGravity(st.llibretes.find(n => n.id === nbId))) return null;
   const tags = (el.etiquetes || []).map(norm);
   let best = null, score = 0;
   for (const s of st.singularitats) {
@@ -253,5 +256,5 @@ function parseImport(str) {
 
 const Core = { VERSION, FORMAT, uid, norm, MIDES, newState, newNotebook, newElement, newRegion, newSingularity, newColumns,
   ytParse, classifyPaste, isUrl, rectOf, regionContains, regionAt, overlaps, freeSpotNear, matchCriteria, bestSingularity,
-  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked, newVista, filterVista, groupBy, mergeStates, simplify };
+  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked, newVista, filterVista, groupBy, mergeStates, simplify, hasGravity, showIso };
 if (typeof module !== 'undefined') module.exports = Core;

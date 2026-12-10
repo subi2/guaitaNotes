@@ -135,3 +135,19 @@ test('simplify (RDP) redueix punts alineats (0.5)', () => {
   assert.deepEqual(s[2], [60, 0, 0.5]);
   assert.equal(C.simplify([[1, 1, 1]], 1).length, 1);
 });
+
+test('llibreta sense gravetat: les singularitats no atrauen (0.8)', () => {
+  const st = C.newState(); const nb = st.llibretes[0];
+  const s = C.newSingularity(nb.id, 'SBS', { x: 1000, y: 0 }, ['sbs']); st.singularitats.push(s);
+  const e = C.newElement('text', { md: 'x' }, null); e.etiquetes = ['sbs']; e.llibretaId = nb.id;
+  assert.equal(C.bestSingularity(st, e).id, s.id);
+  nb.gravetat = false;
+  assert.equal(C.bestSingularity(st, e), null);
+  assert.deepEqual(C.magnetPull(st, e, { x: 1100, y: 0 }), { x: 1100, y: 0 });
+  assert.equal(C.hasGravity(nb), false);
+  assert.equal(C.showIso(nb), false);
+  nb.gravetat = true; nb.isolinies = false;
+  assert.equal(C.bestSingularity(st, e).id, s.id);
+  assert.equal(C.showIso(nb), false);
+  delete nb.isolinies; assert.equal(C.showIso(nb), true);
+});

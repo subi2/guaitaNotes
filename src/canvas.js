@@ -74,7 +74,7 @@ function draw() {
   drawPattern(ctx, n, clar);
   const regs = S.st.regions.filter(r => r.llibretaId === n.id).sort((a, b) => Core.regionContains(a, { x: b.forma.x, y: b.forma.y }) ? -1 : 0);
   for (const r of regs) drawRegion(ctx, r, clar);
-  drawIso(ctx, n, clar);
+  if (Core.showIso(n)) drawIso(ctx, n, clar);
   drawLinks(ctx, n, clar);
   if (typeof drawInk === 'function') drawInk(ctx, n, clar);
   for (const s of S.st.singularitats.filter(s => s.llibretaId === n.id)) drawSingCenter(ctx, s, clar);
@@ -138,16 +138,18 @@ function drawIso(ctx, n, clar) {
       const p = paths[D[k]];
       for (let s = 0; s < segs.length; s += 2) { p.moveTo(segs[s][0], segs[s][1]); p.lineTo(segs[s + 1][0], segs[s + 1][1]); }
     }
-    vis.forEach((s, k) => { ctx.strokeStyle = hexA(s.color, (clar ? 0.35 : 0.28) + li * 0.13); ctx.stroke(paths[k]); });
+    vis.forEach((s, k) => { ctx.strokeStyle = hexA(s.colorIso || s.color, (clar ? 0.35 : 0.28) + li * 0.13); ctx.stroke(paths[k]); });
   });
 }
 function drawSingCenter(ctx, s, clar) {
-  const p = w2s(s.pos), sel = S.selKind === 'sing' && S.sel.has(s.id);
+  const p = w2s(s.pos), sel = S.selKind === 'sing' && S.sel.has(s.id), grav = Core.hasGravity(nb());
+  ctx.globalAlpha = grav || sel ? 1 : 0.45; if (!grav) ctx.setLineDash([3, 3]);
   ctx.fillStyle = sel ? '#D6FB41' : s.color; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = sel ? '#D6FB41' : hexA(s.color, 0.9); ctx.beginPath(); ctx.arc(p.x, p.y, 10, 0, Math.PI * 2); ctx.stroke();
   const fs = Math.max(11, Math.min(22, 18 * cam().z));
   ctx.font = `600 ${fs}px 'IBM Plex Sans','Segoe UI',system-ui,sans-serif`; ctx.textBaseline = 'middle';
   ctx.fillStyle = sel ? '#D6FB41' : (clar ? '#2b3139' : '#E7EAEE'); ctx.fillText(s.nom, p.x + 15, p.y);
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
 }
 function drawLinks(ctx, n, clar) {
   const z = cam().z;
