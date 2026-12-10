@@ -21,9 +21,10 @@ Open it from GitHub Pages and choose «Install» or «Add to Home Screen». It w
 ```bash
 node build.js                      # out/guaitaNotes_v<versió>[_EN|-prova_moderna].html
 node --test test/*.test.js         # nucli · core
-python3 test/ui_test.py 0.10.0      # interfície clàssica · classic UI (Playwright)
-python3 test/ui_modern.py 0.10.0   # selector UI clàssica/moderna · UI switch
-python3 test/ui_carpeta.py 0.10.0  # carpeta de llibretes · notebook folder
+python3 test/ui_test.py 0.11.0      # interfície clàssica · classic UI (Playwright)
+python3 test/ui_modern.py 0.11.0   # selector UI clàssica/moderna · UI switch
+python3 test/ui_carpeta.py 0.11.0  # carpeta de llibretes · notebook folder
+python3 test/ui_gdrive.py 0.11.0   # Google Drive (API simulada · mocked API)
 ```
 
 ## Carpeta de llibretes · Notebook folder
@@ -34,6 +35,7 @@ python3 test/ui_carpeta.py 0.10.0  # carpeta de llibretes · notebook folder
 ## Opcionals amb xarxa · Optional network features
 
 - **Dropbox**: sincronització amb una app de Dropbox pròpia (OAuth PKCE) · sync through your own Dropbox app.
+- **Google Drive**: sincronització amb un ID de client OAuth propi i el permís mínim `drive.file`, sense scripts de Google · sync with your own OAuth client ID and minimal `drive.file` scope, no Google scripts.
 - **Whisper**: transcripció local; descarrega transformers.js (Apache-2.0) i el model (MIT) només amb consentiment · local transcription, downloaded only with consent.
 - **YouTube**: reproductor oficial `youtube-nocookie.com`; no es descarrega cap vídeo · official embed only, no video download.
 

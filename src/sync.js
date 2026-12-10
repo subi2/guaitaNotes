@@ -69,11 +69,11 @@ async function dbxDlg() {
   if (r === 'sync') return dbxSync();
   if (r && r.key) dbxConnect(r.key); else if (r) toast('Cal l\'App key');
 }
-HOOKS.menus.push(M => { M.find(m => m[0] === 'Fitxer')[1].push('-', ['Sincronitza amb Dropbox', () => dbxConnected() ? dbxSync() : dbxDlg(), 'Ctrl+S'], ['Configura Dropbox…', dbxDlg]); });
+HOOKS.menus.push(M => { M.find(m => m[0] === 'Fitxer')[1].push('-', ['Sincronitza ara', () => syncAll(), 'Ctrl+S'], ['Sincronitza amb Dropbox', () => dbxConnected() ? dbxSync() : dbxDlg()], ['Configura Dropbox…', dbxDlg]); });
 HOOKS.init.push(() => {
   dbxFinishAuth();
   if (dbxConnected()) { dbxSync(true); DBX.timer = setInterval(() => dbxSync(true), 180000); }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && dbxConnected()) dbxSync(true); });
-  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); dbxConnected() ? dbxSync() : dbxDlg(); } });
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); syncAll(); } });
 });
 HOOKS.legal.push(() => '<p><b>Dropbox (opcional).</b> La sincronització fa servir l\'API HTTP de Dropbox amb una app que crees tu mateix, i guarda les dades a la carpeta d\'aquesta app al teu compte. Està subjecta als termes de Dropbox i de la seva API.</p>');

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // guaitaNotes — nucli pur (model, regles d'espai, cerca, import/export)
 // © SBS BiM Consulting, Jordi Subirós
-const VERSION = '0.10.0';
+const VERSION = '0.11.0';
 const FORMAT = 'guaitaNotes';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);

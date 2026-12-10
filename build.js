@@ -3,7 +3,7 @@
 const fs = require('fs');
 const r = f => fs.readFileSync(f, 'utf8');
 const VER = r('src/core.js').match(/const VERSION = '([^']+)'/)[1];
-const MODS = ['core', 'db', 'app', 'i18n', 'canvas', 'elements', 'capture', 'kanban', 'proces', 'vistes', 'whisper', 'sync', 'carpeta', 'tinta', 'editors', 'look', 'modern', 'ui'].filter(m => fs.existsSync(`src/${m}.js`));
+const MODS = ['core', 'db', 'app', 'i18n', 'canvas', 'elements', 'capture', 'kanban', 'proces', 'vistes', 'whisper', 'sync', 'gdrive', 'carpeta', 'tinta', 'editors', 'look', 'modern', 'ui'].filter(m => fs.existsSync(`src/${m}.js`));
 const strip = m => r(`src/${m}.js`).replace(/^if \(typeof module[^\n]*\n?/m, '');
 const js = MODS.map(m => `// ==== ${m}.js ====\n` + (m === 'core' ? `const Core = (() => {\n${strip(m)}\nreturn Core;\n})();` : strip(m))).join('\n');
 const FONTS = [['IBM Plex Sans', 400, 'ibm-plex-sans-latin-400-normal'], ['IBM Plex Sans', 500, 'ibm-plex-sans-latin-500-normal'], ['IBM Plex Sans', 600, 'ibm-plex-sans-latin-600-normal'], ['IBM Plex Mono', 400, 'ibm-plex-mono-latin-400-normal'], ['IBM Plex Mono', 500, 'ibm-plex-mono-latin-500-normal']]

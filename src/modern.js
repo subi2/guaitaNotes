@@ -36,7 +36,7 @@ function ribbonDef() {
       ['Aspecte', [[theme() === 'clar' ? 'lluna' : 'sol', theme() === 'clar' ? 'Fosc' : 'Clar', () => setTheme(theme() === 'clar' ? 'fosc' : 'clar', true)], ['mapa', 'Minimapa', () => { $('mini').classList.toggle('hidden'); drawMini(); }], ['llibreta', 'Panells', () => { togglePanel('left'); togglePanel('right'); }], ['menu', 'UI clàssica', () => setUI('classica')]]]]],
     comparteix: ['Comparteix', [
       ['Còpia', [['llibreta', 'Carpeta', () => DISC.dir && DISC.estat !== 'ok' ? discReconnect() : discDlg()], ['exporta', 'Exporta', exportAll], ['importa', 'Importa', importDlg]]],
-      ['Núvol', [['sync', 'Sincronitza', () => dbxConnected() ? dbxSync() : dbxDlg(), 'Ctrl+S'], ['opcions', 'Dropbox', dbxDlg]]],
+      ['Núvol', [['sync', 'Sincronitza', syncAll, 'Ctrl+S'], ['opcions', 'Dropbox', dbxDlg], ['opcions', 'Google Drive', gdDlg]]],
       ['Veu', [['veu', 'Transcriu', () => { const e = selected()[0]; e && e.tipus === 'veu' ? transcribeEl(e) : toast('Selecciona una nota de veu'); }], ['opcions', 'Whisper', whisperConsent]]],
       ['Ajuda', [['marca', 'Inici', startScreen], ['ajuda', 'Dreceres', shortcutsDlg], ['ajuda', 'Avisos', legalDlg]]]]]
   };
