@@ -348,3 +348,4 @@ async function init() {
   if (/[?&]captura\b/.test(location.search) || (innerWidth < 700 && !/[?&]app\b/.test(location.search))) openCapture();
 }
 window.addEventListener('DOMContentLoaded', init);
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && document.querySelector('link[rel=manifest]')) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

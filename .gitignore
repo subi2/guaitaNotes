@@ -1,4 +1,3 @@
 .superpowers/
-out/_app.js
+out/
 node_modules/
-out/*.png

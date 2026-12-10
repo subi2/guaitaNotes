@@ -40,7 +40,25 @@ for (const [dir, l] of [['pagesCAT', ''], ['pagesENG', '_EN']]) {
   fs.copyFileSync(`out/guaitaNotes_v${VER}${l}.html`, `${dir}/guaitaNotes${l}.html`);
   const help = l ? 'docs/help/HLP guaitaNotes-help_EN.html' : 'docs/help/HLP guaitaNotes-ajuda.html';
   if (fs.existsSync(help)) fs.copyFileSync(help, `${dir}/${help.split('/').pop()}`);
-  fs.writeFileSync(`${dir}/manifest.webmanifest`, JSON.stringify({ name: 'guaitaNotes', short_name: 'guaitaNotes', start_url: `guaitaNotes${l}.html`, display: 'standalone', background_color: '#0E1116', theme_color: '#0E1116', lang: l ? 'en' : 'ca',
-    icons: [{ src: icon, sizes: 'any', type: 'image/svg+xml' }], shortcuts: [{ name: l ? 'Capture' : 'Captura', url: `guaitaNotes${l}.html?captura` }] }, null, 1));
+  const en = !!l, app = `guaitaNotes${l}.html`, helpF = help.split('/').pop();
+  fs.writeFileSync(`${dir}/manifest.webmanifest`, JSON.stringify({ name: 'guaitaNotes', short_name: 'guaitaNotes', description: en ? 'Multimodal organiser: ideas, notes, tasks, files and processes on a continuous canvas. Guaita Apps.' : 'Organitzador multimodal: idees, notes, tasques, fitxers i processos en un llenç continu. Guaita Apps.',
+    lang: en ? 'en' : 'ca', dir: 'ltr', start_url: `./${app}`, scope: './', display: 'standalone', orientation: 'any', background_color: '#0E1116', theme_color: '#0E1116', categories: ['productivity', 'education'],
+    icons: [{ src: '../icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: '../icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: '../icons/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }, { src: '../icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+    shortcuts: [{ name: en ? 'Capture' : 'Captura', short_name: en ? 'Capture' : 'Captura', url: `./${app}?captura`, icons: [{ src: '../icons/icon-192.png', sizes: '192x192' }] }] }, null, 2));
+  fs.writeFileSync(`${dir}/sw.js`, `// guaitaNotes · service worker (v${VER}) — ús sense connexió
+// Guaita Apps · SPDX-License-Identifier: AGPL-3.0-only · © 2026 SBS BiM Consulting, Jordi Subirós
+const CACHE = 'guaitanotes${l.toLowerCase()}-${VER}';
+const SHELL = ['./', './${app}', './manifest.webmanifest', './${encodeURI(helpF)}', '../icons/icon.svg', '../icons/icon-192.png', '../icons/icon-512.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('guaitanotes${l.toLowerCase()}-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+// Primer la memòria cau; si no hi és, la xarxa (i la guarda). Només el mateix origen: YouTube, Dropbox i Whisper no passen per aquí.
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
+    if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return res; }).catch(() => caches.match('./${app}'))));
+});
+`);
 }
 console.log('OK pagesCAT/ pagesENG/');

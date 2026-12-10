@@ -11,6 +11,11 @@
 | App | `pagesCAT/guaitaNotes.html` | `pagesENG/guaitaNotes_EN.html` |
 | Ajuda · Help | `pagesCAT/HLP guaitaNotes-ajuda.html` | `pagesENG/HLP guaitaNotes-help_EN.html` |
 
+## Instal·lació com a app · Install as an app (PWA)
+
+Obre `pagesCAT/guaitaNotes.html` (o `pagesENG/guaitaNotes_EN.html`) des de GitHub Pages i tria «Instal·la» o «Afegeix a la pantalla d'inici». Funciona sense connexió gràcies al service worker (`sw.js`). La drecera «Captura» obre directament la pantalla de captura ràpida.
+Open it from GitHub Pages and choose «Install» or «Add to Home Screen». It works offline thanks to the service worker; the «Capture» shortcut opens quick capture.
+
 ## Desenvolupament · Development
 
 ```bash
@@ -28,4 +33,4 @@ python3 test/ui_modern.py 0.9.0    # selector UI clàssica/moderna · UI switch
 
 ## Llicència · License
 
-AGPL-3.0-only © SBS BiM Consulting, Jordi Subirós. Fonts IBM Plex: SIL Open Font License 1.1 (`fonts/OFL.txt`).
+AGPL-3.0-only © SBS BiM Consulting, Jordi Subirós (`LICENSE`). Fonts IBM Plex: SIL Open Font License 1.1 (`fonts/OFL.txt`).
