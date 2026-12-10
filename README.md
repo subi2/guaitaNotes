@@ -9,7 +9,6 @@
 | | Català | English |
 |---|---|---|
 | App | `pagesCAT/guaitaNotes.html` | `pagesENG/guaitaNotes_EN.html` |
-| UI moderna (prova) · Modern UI (trial) | `pagesCAT/guaitaNotes-prova_moderna.html` | `pagesENG/guaitaNotes-prova_moderna_EN.html` |
 | Ajuda · Help | `pagesCAT/HLP guaitaNotes-ajuda.html` | `pagesENG/HLP guaitaNotes-help_EN.html` |
 
 ## Desenvolupament · Development
@@ -17,8 +16,8 @@
 ```bash
 node build.js                      # out/guaitaNotes_v<versió>[_EN|-prova_moderna].html
 node --test test/*.test.js         # nucli · core
-python3 test/ui_test.py 0.8.0      # interfície clàssica · classic UI (Playwright)
-python3 test/ui_modern.py 0.8.0    # UI moderna · modern UI
+python3 test/ui_test.py 0.9.0      # interfície clàssica · classic UI (Playwright)
+python3 test/ui_modern.py 0.9.0    # selector UI clàssica/moderna · UI switch
 ```
 
 ## Opcionals amb xarxa · Optional network features

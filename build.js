@@ -31,11 +31,6 @@ fs.mkdirSync('out', { recursive: true });
 const withLang = (h, l) => h.replace('<html lang="ca">', `<html lang="${l}">`).replace('// SPDX-License-Identifier: AGPL-3.0-only\n', `// SPDX-License-Identifier: AGPL-3.0-only\nconst GN_LANG = '${l}';\n`);
 fs.writeFileSync(`out/guaitaNotes_v${VER}.html`, withLang(html, 'ca'));
 fs.writeFileSync(`out/guaitaNotes_v${VER}_EN.html`, withLang(html, 'en'));
-if (fs.existsSync('src/modern.js')) {
-  const modern = h => h.replace("const GN_LANG", "const GN_UI = 'moderna';\nconst GN_LANG").replace(/<title>guaitaNotes v([^<]+)<\/title>/, '<title>guaitaNotes v$1 (UI moderna, prova)</title>');
-  fs.writeFileSync(`out/guaitaNotes_v${VER}-prova_moderna.html`, modern(withLang(html, 'ca')));
-  fs.writeFileSync(`out/guaitaNotes_v${VER}-prova_moderna_EN.html`, modern(withLang(html, 'en')));
-}
 fs.writeFileSync('out/_app.js', js);
 console.log('OK', `out/guaitaNotes_v${VER}.html`, (html.length / 1024 | 0) + ' kB');
 
@@ -43,7 +38,6 @@ console.log('OK', `out/guaitaNotes_v${VER}.html`, (html.length / 1024 | 0) + ' k
 for (const [dir, l] of [['pagesCAT', ''], ['pagesENG', '_EN']]) {
   fs.mkdirSync(dir, { recursive: true });
   fs.copyFileSync(`out/guaitaNotes_v${VER}${l}.html`, `${dir}/guaitaNotes${l}.html`);
-  if (fs.existsSync(`out/guaitaNotes_v${VER}-prova_moderna${l}.html`)) fs.copyFileSync(`out/guaitaNotes_v${VER}-prova_moderna${l}.html`, `${dir}/guaitaNotes-prova_moderna${l}.html`);
   const help = l ? 'docs/help/HLP guaitaNotes-help_EN.html' : 'docs/help/HLP guaitaNotes-ajuda.html';
   if (fs.existsSync(help)) fs.copyFileSync(help, `${dir}/${help.split('/').pop()}`);
   fs.writeFileSync(`${dir}/manifest.webmanifest`, JSON.stringify({ name: 'guaitaNotes', short_name: 'guaitaNotes', start_url: `guaitaNotes${l}.html`, display: 'standalone', background_color: '#0E1116', theme_color: '#0E1116', lang: l ? 'en' : 'ca',

@@ -2,7 +2,7 @@
 const MENU_ICONS = { 'Llibreta nova': 'llibreta', 'Reanomena la llibreta…': 'text', 'Color de la llibreta…': 'color', 'Elimina la llibreta…': 'paperera', 'Exporta (.gnotes.json)': 'exporta', 'Importa…': 'importa',
   'Desfés': 'desfes', 'Refés': 'refes', 'Selecciona-ho tot': 'sel', 'Elimina la selecció': 'paperera', 'Converteix en tasca / treu-la': 'tasca', 'Torna a la safata': 'safata',
   'Nota de text': 'text', 'Nota de text al llenç': 'text', 'Nota de veu': 'veu', 'Fitxers…': 'fitxer', 'Regió (secció o pàgina)': 'regio', 'Singularitat': 'sing', 'Enllaç entre elements': 'enllac', 'Dibuix a mà': 'llapis',
-  'Llenç': 'mapa', 'Kanban': 'kanban', 'Ajusta-ho tot a pantalla': 'ajusta', 'Torna on era': 'desfes', 'Endavant': 'refes', 'Apropa': 'zin', 'Allunya': 'zout', 'Fons del llenç': 'quad', 'Minimapa': 'mapa', 'Pantalla de captura': 'foto', 'Tema de la interfície': 'sol', 'Pantalla d\'inici': 'marca', 'Vistes desades': 'vista', 'Vista nova…': 'vista',
+  'Llenç': 'mapa', 'Kanban': 'kanban', 'Ajusta-ho tot a pantalla': 'ajusta', 'Torna on era': 'desfes', 'Endavant': 'refes', 'Apropa': 'zin', 'Allunya': 'zout', 'Fons del llenç': 'quad', 'Minimapa': 'mapa', 'Pantalla de captura': 'foto', 'Tema de la interfície': 'sol', 'Pantalla d\'inici': 'marca', 'Interfície': 'menu', 'Clàssica (menús)': 'menu', 'Moderna (cinta d\'eines)': 'kanban', 'Vistes desades': 'vista', 'Vista nova…': 'vista',
   'Obre el kanban': 'kanban', 'Inicia un procés…': 'proces', 'Plantilles de procés…': 'proces', 'Selecciona': 'sel', 'Mou la vista': 'pan', 'Regió': 'regio', 'Enllaç': 'enllac', 'Procés': 'proces', 'Llapis': 'llapis', 'Goma': 'goma', 'Opcions del llapis…': 'opcions', 'Reubica cap a la singularitat': 'sing',
   'Transcriu la nota de veu seleccionada': 'veu', 'Opcions de transcripció…': 'opcions', 'Sincronitza amb Dropbox': 'sync', 'Configura Dropbox…': 'opcions', 'Dreceres de teclat': 'ajuda', 'Avisos legals i de tercers': 'ajuda', 'Quant a guaitaNotes': 'marca',
   'Net (sense referències)': 'net', 'Gravetat de les singularitats': 'sing', 'Isolínies': 'iso', 'Quadrícula': 'quad', 'Línies': 'ratlles', 'Fosc': 'lluna', 'Clar (paper blanc)': 'sol' };
@@ -27,9 +27,8 @@ function renderIconbar() {
   const bar = $('ibar'); if (!bar) return;
   const groups = IBAR(); const acts = [];
   bar.innerHTML = groups.map(([g, items]) => `<div class="ig"><span class="il">${esc(g)}</span>${items.map(([k, t, f, on]) => `<button class="tb sm${on && on() ? ' on' : ''}" data-i="${acts.push(f) - 1}" title="${esc(t)}" aria-label="${esc(t)}">${ico(k)}</button>`).join('')}</div>`).join('')
-    + `<span style="flex:1"></span><button class="tb sm" id="syncBtn" title="Sincronitza amb Dropbox (Ctrl+S)">${ico('sync')}</button><button class="tb sm" id="themeBtn"></button><button class="tb sm" id="startBtn" title="Pantalla d'inici">${ico('marca')}</button>`;
+    + `<span style="flex:1"></span><button class="tb sm" id="syncBtn" title="Sincronitza amb Dropbox (Ctrl+S)">${ico('sync')}</button><button class="tb sm" id="startBtn" title="Pantalla d'inici">${ico('marca')}</button>`;
   bar.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { acts[+b.dataset.i](); renderIconbar(); });
-  $('themeBtn').onclick = () => setTheme(theme() === 'clar' ? 'fosc' : 'clar', true);
   $('syncBtn').onclick = () => typeof dbxSync === 'function' && (dbxConnected() ? dbxSync() : dbxDlg());
   $('startBtn').onclick = startScreen;
   setTheme(theme());

@@ -312,3 +312,12 @@ body.modern #ibar,body.modern #toolbar{display:none}
 #scmd .tlbl{padding:8px 8px 2px}
 body.modern #mini{bottom:76px}
 body.modern #toast{bottom:110px}
+
+/* selector d'interfície (0.9) */
+body:not(.modern) #ribbon,body:not(.modern) #dock,body:not(.modern) #ctxbar,body:not(.modern) #radial{display:none!important}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;height:26px;flex:none}
+.seg button{border:0;background:transparent;color:var(--dim);padding:0 10px;font-size:12px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--sel);color:var(--accent);font-weight:600}
+header .tb.sm{margin-left:6px}
+@media (max-width:700px){.seg button{padding:0 6px}}

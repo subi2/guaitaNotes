@@ -108,6 +108,7 @@ const ICONS = {
   mes: '<path d="M10 4v12M4 10h12"/>',
   marca: '<rect x="3" y="3" width="6" height="6"/><rect x="11" y="3" width="6" height="6"/><rect x="3" y="11" width="6" height="6"/><rect x="11" y="11" width="6" height="6"/>',
   iso: '<path d="M10 7.5a2.5 2.5 0 1 1-.01 0"/><path d="M4.5 9c.5-3.5 3-5 5.8-4.8 3.3.3 5.3 2.6 5.2 5.6-.1 3.3-2.7 5.4-5.8 5.2C6.6 14.8 4.1 12.5 4.5 9z"/><path d="M1.8 9.5C2 4.8 5.6 1.8 10 1.9c4.8.1 8.3 3.4 8.2 8.2-.1 4.6-3.8 8-8.4 7.9-4.7-.1-8.2-3.6-8-8.5z" stroke-dasharray="2.5 2"/>',
+  menu: '<path d="M3 5h14M3 10h14M3 15h14"/>',
   ajusta: '<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>'
 };
 const ico = (k, cls) => `<svg viewBox="0 0 20 20"${cls ? ` class="${cls}"` : ''} aria-hidden="true">${ICONS[k] || ''}</svg>`;

@@ -1,5 +1,17 @@
 // ---- interfície moderna de prova (0.7): cinta d'eines, moll flotant, barra contextual, menú radial, paleta d'ordres ----
-const UI_MODE = (typeof GN_UI !== 'undefined' && GN_UI) || 'classica';
+let UI_MODE = (() => { const q = location.search.match(/[?&]ui=(classica|moderna)\b/); if (q) return q[1]; try { const v = localStorage.getItem('gn_ui'); if (v) return v; } catch (e) {} return (typeof GN_UI !== 'undefined' && GN_UI) || 'classica'; })();
+const isModern = () => UI_MODE === 'moderna';
+function setUI(m) {
+  UI_MODE = m === 'moderna' ? 'moderna' : 'classica'; try { localStorage.setItem('gn_ui', UI_MODE); } catch (e) {}
+  document.body.classList.toggle('modern', isModern()); $('menubar').classList.toggle('hidden', isModern());
+  closeRadial(); closeMenus(); renderUISwitch(); refresh(); setTimeout(resizeCanvas, 0);
+}
+function renderUISwitch() {
+  const w = $('uiSwitch'); if (!w) return;
+  w.innerHTML = `<button data-ui="classica" class="${!isModern() ? 'on' : ''}" title="Interfície clàssica amb menús">Clàssica</button><button data-ui="moderna" class="${isModern() ? 'on' : ''}" title="Interfície moderna amb cinta d'eines">Moderna</button>`;
+  w.querySelectorAll('[data-ui]').forEach(b => b.onclick = () => setUI(b.dataset.ui));
+  const t = $('themeHdr'); if (t) { t.innerHTML = ico(theme() === 'clar' ? 'lluna' : 'sol'); t.title = theme() === 'clar' ? 'Tema fosc' : 'Tema clar'; }
+}
 const MOD = { tab: 'inici', radial: null };
 function ribbonDef() {
   const sel = S.selKind === 'el' ? selected() : [];
@@ -21,7 +33,7 @@ function ribbonDef() {
       ['Zoom', [['ajusta', 'Ajusta', () => { setView('llenc'); fitAll(); }, 'Maj+1'], ['zin', 'Apropa', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 1.25)], ['zout', 'Allunya', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 0.8)], ['desfes', 'On era', camBack]]],
       ['Fons', [['net', 'Net', () => setFons('patro', 'net'), '', () => !(nb().fons || {}).patro || nb().fons.patro === 'net'], ['quad', 'Quadrícula', () => setFons('patro', 'quadricula'), '', () => (nb().fons || {}).patro === 'quadricula'], ['ratlles', 'Línies', () => setFons('patro', 'linies'), '', () => (nb().fons || {}).patro === 'linies']]],
       ['Singularitats', [['sing', 'Gravetat', toggleGravity, '', () => Core.hasGravity(nb())], ['iso', 'Isolínies', toggleIso, '', () => Core.showIso(nb())]]],
-      ['Aspecte', [[theme() === 'clar' ? 'lluna' : 'sol', theme() === 'clar' ? 'Fosc' : 'Clar', () => setTheme(theme() === 'clar' ? 'fosc' : 'clar', true)], ['mapa', 'Minimapa', () => { $('mini').classList.toggle('hidden'); drawMini(); }], ['llibreta', 'Panells', () => { togglePanel('left'); togglePanel('right'); }]]]]],
+      ['Aspecte', [[theme() === 'clar' ? 'lluna' : 'sol', theme() === 'clar' ? 'Fosc' : 'Clar', () => setTheme(theme() === 'clar' ? 'fosc' : 'clar', true)], ['mapa', 'Minimapa', () => { $('mini').classList.toggle('hidden'); drawMini(); }], ['llibreta', 'Panells', () => { togglePanel('left'); togglePanel('right'); }], ['menu', 'UI clàssica', () => setUI('classica')]]]]],
     comparteix: ['Comparteix', [
       ['Còpia', [['exporta', 'Exporta', exportAll], ['importa', 'Importa', importDlg]]],
       ['Núvol', [['sync', 'Sincronitza', () => dbxConnected() ? dbxSync() : dbxDlg(), 'Ctrl+S'], ['opcions', 'Dropbox', dbxDlg]]],
@@ -91,26 +103,29 @@ function commandList() {
   menuDef().forEach(([t, items]) => walk(items, [t])); return out;
 }
 HOOKS.init.push(() => {
-  if (UI_MODE !== 'moderna') return;
-  document.body.classList.add('modern');
+  document.body.classList.toggle('modern', isModern());
   const rb = document.createElement('div'); rb.id = 'ribbon'; (($('ibar')) || document.querySelector('header')).after(rb);
   const st = $('stage'); const dock = document.createElement('div'); dock.id = 'dock'; st.appendChild(dock);
   const cb = document.createElement('div'); cb.id = 'ctxbar'; cb.className = 'hidden'; st.appendChild(cb);
-  const _r = refresh; refresh = function () { _r(); renderRibbon(); renderDock(); placeCtxBar(); };
-  const _a = applyCam; applyCam = function () { _a(); placeCtxBar(); };
-  const _t = setTool; setTool = function (t) { _t(t); renderDock(); };
-  st.addEventListener('contextmenu', e => { e.preventDefault(); if (S.view !== 'llenc') return; const sp = evPt(e); openRadial(sp.x, sp.y, radialFor(e)); });
+  const _r = refresh; refresh = function () { _r(); renderUISwitch(); if (!isModern()) { $('ctxbar').classList.add('hidden'); return; } renderRibbon(); renderDock(); placeCtxBar(); };
+  const _a = applyCam; applyCam = function () { _a(); if (isModern()) placeCtxBar(); };
+  const _t = setTool; setTool = function (t) { _t(t); if (isModern()) renderDock(); };
+  st.addEventListener('contextmenu', e => { e.preventDefault(); if (S.view !== 'llenc' || !isModern()) return; const sp = evPt(e); openRadial(sp.x, sp.y, radialFor(e)); });
   st.addEventListener('pointerdown', e => { if (MOD.radial && !e.target.closest('#radial')) closeRadial(); if (e.button === 2) e.stopImmediatePropagation(); }, true);
   st.addEventListener('pointerup', () => setTimeout(placeCtxBar, 0));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRadial(); });
   // la cerca mostra ordres a més d'elements
-  const _s = searchDlg; searchDlg = function () { _s(); const q = $('sQ'); q.placeholder = tr('Cerca idees o escriu una acció: «procés», «fons», «exporta»…');
+  const _s = searchDlg; searchDlg = function () { _s(); if (!isModern()) return; const q = $('sQ'); q.placeholder = tr('Cerca idees o escriu una acció: «procés», «fons», «exporta»…');
     const box = document.createElement('div'); box.id = 'scmd'; q.after(box);
     const draw = () => { const v = Core.norm(q.value.trim()); const cs = v ? commandList().filter(c => Core.norm(c.l + ' ' + c.p).includes(v)).slice(0, 6) : [];
       box.innerHTML = cs.length ? `<div class="tlbl">${esc(tr('Accions'))}</div>` + cs.map((c, i) => `<div class="sr" data-c="${i}"><span class="bar" style="background:var(--accent)"></span><span>${esc(c.l)}</span><span class="w">${esc(c.p)}</span></div>`).join('') : '';
       box.querySelectorAll('[data-c]').forEach(d => d.onclick = () => { $('dlg').classList.add('hidden'); cs[+d.dataset.c].f(); }); };
     q.addEventListener('input', draw); };
-  document.querySelector('#menubar').classList.add('hidden'); $('searchBtn').onclick = () => searchDlg();
-  renderRibbon(); renderDock(); setTimeout(resizeCanvas, 0);
+  $('menubar').classList.toggle('hidden', isModern()); $('searchBtn').onclick = () => searchDlg();
+  const sw = document.createElement('div'); sw.id = 'uiSwitch'; sw.className = 'seg'; const th = document.createElement('button'); th.id = 'themeHdr'; th.className = 'tb sm';
+  th.onclick = () => { setTheme(theme() === 'clar' ? 'fosc' : 'clar', true); renderUISwitch(); refresh(); };
+  $('sbsBtn').before(sw, th); $('sbsBtn').style.marginLeft = '10px'; sw.style.marginLeft = 'auto';
+  renderUISwitch(); if (isModern()) { renderRibbon(); renderDock(); } setTimeout(resizeCanvas, 0);
 });
+HOOKS.menus.push(M => { M.find(m => m[0] === 'Vista')[1].push(['Interfície', [['Clàssica (menús)', () => setUI('classica'), '', !isModern()], ['Moderna (cinta d\'eines)', () => setUI('moderna'), '', isModern()]]]); });
 HOOKS.keysHelp.push(() => UI_MODE === 'moderna' ? [['Clic dret', 'Menú radial al llenç o sobre un element'], ['Ctrl+K', 'Cerca idees i accions']] : []);

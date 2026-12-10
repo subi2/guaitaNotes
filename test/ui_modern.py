@@ -7,7 +7,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     for lang in ['', '_EN']:
         pg = b.new_page(viewport={'width': 1440, 'height': 880}); pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.goto('file://' + os.path.abspath(f'out/guaitaNotes_v{V}-prova_moderna{lang}.html') + '?app&noinici'); pg.wait_for_timeout(700)
+        pg.goto('file://' + os.path.abspath(f'out/guaitaNotes_v{V}{lang}.html') + '?app&noinici&ui=moderna'); pg.wait_for_timeout(700)
         ev = pg.evaluate
         chk(ev("UI_MODE") == 'moderna' and pg.locator('#menubar.hidden').count() == 1, lang + ' sense menús en cascada')
         chk(pg.locator('#ribbon .rtab').count() == 6 and pg.locator('#ribbon .rb').count() >= 8, lang + ' cinta d\'eines amb pestanyes')
@@ -30,6 +30,16 @@ with sync_playwright() as p:
         pg.keyboard.press('Control+k'); pg.fill('#sQ', 'export' if lang else 'exporta'); pg.wait_for_timeout(50)
         chk(pg.locator('#scmd .sr').count() >= 1, lang + ' la paleta troba accions'); pg.keyboard.press('Escape')
         ev("setTheme('clar',true)"); pg.wait_for_timeout(100); pg.screenshot(path=f'out/shot_modern_clar{lang}.png'); ev("setTheme('fosc',true)")
+        # selector d'interfície en calent i 4 aspectes
+        pg.locator('#uiSwitch [data-ui=classica]').click(); pg.wait_for_timeout(150)
+        chk(not ev("isModern()") and pg.locator('#menubar:not(.hidden)').count() == 1 and not pg.locator('#ribbon').is_visible(), lang + ' selector: canvia a clàssica sense recarregar')
+        chk(ev("localStorage.getItem('gn_ui')") == 'classica', lang + ' selector: es recorda')
+        for ui in ['classica', 'moderna']:
+            ev(f"setUI('{ui}')")
+            for t in ['fosc', 'clar']:
+                ev(f"setTheme('{t}',true);refresh()"); pg.wait_for_timeout(120); pg.screenshot(path=f'out/aspecte_{ui}_{t}{lang}.png')
+        chk(ev("isModern()") and pg.locator('#ribbon').is_visible(), lang + ' selector: torna a moderna')
+        ev("setTheme('fosc',true)")
         pg.close()
     b.close()
 chk(not errs, 'sense errors: ' + '; '.join(errs[:4]))
