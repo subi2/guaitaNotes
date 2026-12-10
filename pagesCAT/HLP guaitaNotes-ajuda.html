@@ -35,7 +35,7 @@ footer{max-width:1080px;margin:40px auto 0;padding:24px 20px 48px;border-top:1px
 </style></head><body>
 <header class="hero">
 <div class="brand"><span class="cells"><span></span><span></span><span></span><span></span></span>GUAITA <small>notes</small></div>
-<span class="tag">Manual d'ús · v0.9</span>
+<span class="tag">Manual d'ús · v0.10</span>
 <h1>guaita<b>Notes</b></h1>
 <p class="lead">Organitza idees, notes, tasques, fitxers i processos en un llenç continu per llibreta, amb captura ràpida i tauler de tasques. Tot es processa localment al navegador.</p>
 </header>
@@ -77,7 +77,7 @@ footer{max-width:1080px;margin:40px auto 0;padding:24px 20px 48px;border-top:1px
 <p><kbd>Ctrl</kbd>+<kbd>K</kbd> cerca a totes les llibretes (sense tenir en compte accents). Des de la cerca pots desar el resultat com a <b>vista</b>.</p>
 <p>Una vista és un criteri (text, etiquetes, tipus, estat, llibreta, regió) amb una disposició: <b>grups</b>, <b>kanban</b> o <b>llista</b>. Les vistes són lectures: editar un element des d'una vista l'edita a tot arreu.</p></section>
 <section id="sincronitzacio"><h2>08 · Fitxers</h2><div class="st">Còpies i sincronització</div>
-<ul><li><b>Fitxer › Exporta</b> desa un <code>.gnotes.json</code> amb tot, fitxers inclosos. <b>Importa</b> substitueix el contingut (es pot desfer).</li><li><b>Dropbox</b>: crea una app pròpia a dropbox.com/developers (accés «App folder», permisos de lectura i escriptura de fitxers), afegeix l'adreça de redirecció que mostra el diàleg i enganxa'n l'App key. La fusió es fa element a element: guanya la modificació més recent. Cal obrir l'app des d'una adreça web, no com a fitxer local.</li><li><b>Whisper</b> transcriu la veu en aquest dispositiu. La primera vegada descarrega la biblioteca i el model, només si ho acceptes.</li></ul>
+<ul><li><b>Fitxer › Desa en una carpeta</b> (Chrome, Edge i Opera d'escriptori): tries una carpeta i un nom, i guaitaNotes hi desa automàticament <code>nom.gnotes.json</code> i els adjunts a <code>fitxers/</code>, uns 2 segons després de cada canvi. En tornar a obrir l'app, un clic a la barra d'estat la reconnecta. Si la carpeta és dins de Dropbox, OneDrive o Google Drive d'escriptori, se sincronitza sola; els canvis fets en un altre ordinador s'incorporen en tornar a la finestra. Les dades també es continuen desant al navegador.</li><li><b>Fitxer › Exporta</b> desa un <code>.gnotes.json</code> amb tot, fitxers inclosos. <b>Importa</b> substitueix el contingut (es pot desfer).</li><li><b>Dropbox</b>: crea una app pròpia a dropbox.com/developers (accés «App folder», permisos de lectura i escriptura de fitxers), afegeix l'adreça de redirecció que mostra el diàleg i enganxa'n l'App key. La fusió es fa element a element: guanya la modificació més recent. Cal obrir l'app des d'una adreça web, no com a fitxer local.</li><li><b>Whisper</b> transcriu la veu en aquest dispositiu. La primera vegada descarrega la biblioteca i el model, només si ho acceptes.</li></ul>
 <div class="note stop">Google Drive encara no està disponible: requereix un script extern de Google que la suite evita.</div></section>
 <section id="aspecte"><h2>09 · Entorn</h2><div class="st">Aspecte i idioma</div>
 <p>Tema de la interfície fosc o clar (botó de sol/lluna o menú Vista). En canviar-lo, el paper del llenç s'hi adapta; després el pots canviar per llibreta. Hi ha versió en català i en anglès (fitxer <code>_EN</code>).</p></section>

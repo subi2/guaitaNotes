@@ -1,7 +1,7 @@
 // ---- estat de l'aplicació, desfer/refer, utilitats ----
 const VERSION = Core.VERSION;
 const EXTRA_TOOLS = [];
-const HOOKS = { menus: [], init: [], migrate: [], tree: [], keys: [], keysHelp: [], legal: [] };
+const HOOKS = { save: [], menus: [], init: [], migrate: [], tree: [], keys: [], keysHelp: [], legal: [] };
 const $ = id => document.getElementById(id);
 const S = { st: null, nbId: null, tool: 'sel', sel: new Set(), selKind: null, undo: [], redo: [], view: 'llenc',
   space: false, camHist: [], camFut: [], editing: null, linkFrom: null };
@@ -23,7 +23,7 @@ function mutate(fn, keepSel) {
   persist(); if (!keepSel) pruneSel(); refresh();
   return r;
 }
-function persist() { DB.save(S.st); }
+function persist() { DB.save(S.st); HOOKS.save.forEach(f => f()); }
 function undo() { if (!S.undo.length) return toast('No hi ha res per desfer'); S.redo.push(JSON.stringify(S.st)); S.st = JSON.parse(S.undo.pop()); afterLoad(); toast('Desfet'); }
 function redo() { if (!S.redo.length) return toast('No hi ha res per refer'); S.undo.push(JSON.stringify(S.st)); S.st = JSON.parse(S.redo.pop()); afterLoad(); toast('Refet'); }
 function afterLoad() { if (!S.st.llibretes.find(n => n.id === S.nbId)) S.nbId = S.st.llibretes[0].id; pruneSel(); persist(); clearLayer(); refresh(); }

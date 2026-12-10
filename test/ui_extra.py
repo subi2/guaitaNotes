@@ -1,6 +1,7 @@
 # proves afegides per versió (0.2+)
 V = ev("VERSION")
-if V >= '0.2.0':
+ver = lambda v: tuple(int(x) for x in v.split('.'))
+if ver(V) >= ver('0.2.0'):
     chk(ev("S.st.plantilles.length") >= 1, '0.2: plantilla d\'exemple sembrada')
     ev("(()=>{const els=Core.startProcess(S.st,nb().id,S.st.plantilles[0],{x:2000,y:0});refresh();window._pr=els.map(e=>e.id)})()")
     chk(ev("_pr.length") == 5, '0.2: procés amb 5 tasques')
@@ -16,7 +17,7 @@ if V >= '0.2.0':
     pg.click('#dlgBox .btn.pri'); pg.wait_for_timeout(100)
     chk(ev("S.st.plantilles.some(t=>t.nom==='Lliurament BIM'&&t.passos[0].etiquetes[0]==='sbs')"), '0.2: editor de plantilles desa amb etiquetes')
     ev("flyTo({x:1900,y:-200,w:1400,h:500})"); pg.wait_for_timeout(500); pg.screenshot(path='out/shot_proces.png')
-if V >= '0.3.0':
+if ver(V) >= ver('0.3.0'):
     ev("(()=>{const v=Core.newVista('Idees',{etiquetes:['idea']},'grups','etiqueta');S.st.vistes.push(v);window._v=v.id;setView('vista:'+v.id)})()"); pg.wait_for_timeout(100)
     chk(pg.locator('#tabs .tab').count() == 3, '0.3: pestanya de la vista')
     chk(pg.locator('#vista .card').count() >= 1, '0.3: la vista mostra elements')
@@ -30,7 +31,7 @@ if V >= '0.3.0':
     chk(pg.locator('#vista .sr').count() >= 1, '0.3: disposició llista')
     pg.screenshot(path='out/shot_vista.png')
     ev("closeVista(_v)"); chk(ev("S.view") == 'llenc', '0.3: tancar la vista torna al llenç')
-if V >= '0.4.0':
+if ver(V) >= ver('0.4.0'):
     # Dropbox simulat
     ev("""(()=>{LS.set('dbx_refresh','r');LS.set('dbx_access','a');LS.set('dbx_exp',String(Date.now()+1e6));
       const rem=JSON.parse(JSON.stringify(S.st));const e=Core.newElement('text',{md:'des del mòbil'},null);rem.elements.push(e);window._remId=e.id;
@@ -52,7 +53,7 @@ if V >= '0.4.0':
     pg.keyboard.press('Escape'); pg.wait_for_timeout(50)
     chk(not ev("whOpts().acceptat"), '0.4: cancel·lar no accepta ni descarrega')
     ev("S.st.elements=S.st.elements.filter(e=>e!==_ve);LS.set('dbx_refresh',null);refresh()")
-if V >= '0.5.0':
+if ver(V) >= ver('0.5.0'):
     ev("setView('llenc');setTool('llapis')")
     n0 = ev("S.st.elements.filter(e=>e.tipus==='tinta').length")
     box = pg.locator('#stage').bounding_box(); x, y = box['x'] + 300, box['y'] + 600
@@ -70,7 +71,7 @@ if V >= '0.5.0':
     ev("setTool('goma')"); pg.locator('#layer .fx.t-tinta').click(); pg.wait_for_timeout(100)
     chk(ev("S.st.elements.filter(e=>e.tipus==='tinta').length") == n0, '0.5: la goma esborra el dibuix')
     ev("setTool('sel')")
-if V >= '0.6.0':
+if ver(V) >= ver('0.6.0'):
     chk(pg.locator('#ibar .tb').count() >= 20, '0.6: barra d\'icones amb molts ideogrames')
     pg.click('#menubar .menu>button >> nth=0'); chk(pg.locator('#menubar .menu.open .mic svg').count() >= 4, '0.6: ideogrames als menús'); pg.keyboard.press('Escape'); ev("closeMenus()")
     ev("setTheme('clar',true)"); pg.wait_for_timeout(100)
@@ -98,12 +99,12 @@ if V >= '0.6.0':
     chk(e.evaluate("LANG") == 'en' and 'Inbox' in e.locator('#right').inner_text(), '0.6: versió anglesa')
     chk('Notebooks' in e.locator('#left').inner_text() and e.locator('#menubar').inner_text().startswith('File'), '0.6: menús en anglès')
     e.evaluate("startScreen()"); e.wait_for_timeout(100); e.screenshot(path='out/shot_en.png'); e.close()
-if V >= '0.7.0':
+if ver(V) >= ver('0.7.0'):
     ev("""(()=>{const st=JSON.parse(JSON.stringify(S.st));st.regions[0].color='red" onmouseover="window._x=1';st.elements.push(Object.assign(Core.newElement('video',{videoId:"abc'\\\\\\"><img src=x onerror=window._x=2>",inici:0},{x:0,y:0}),{llibretaId:st.llibretes[0].id}));
       return importText(Core.serialize(st,{}))})(), 0""")
     pg.wait_for_timeout(100); pg.click('#dlgBox .btn.pri'); pg.wait_for_timeout(300)
     chk(ev("typeof window._x") == 'undefined' and pg.locator('#tree [onmouseover]').count() == 0, '0.7: dades importades hostils no s\'executen')
-if V >= '0.8.0':
+if ver(V) >= ver('0.8.0'):
     ev("setView('llenc')")
     chk(pg.locator('#ibar .tb[title*="Gravetat"].on').count() == 1, '0.8: gravetat activa per defecte')
     ev("toggleGravity()")

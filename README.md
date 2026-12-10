@@ -21,9 +21,15 @@ Open it from GitHub Pages and choose «Install» or «Add to Home Screen». It w
 ```bash
 node build.js                      # out/guaitaNotes_v<versió>[_EN|-prova_moderna].html
 node --test test/*.test.js         # nucli · core
-python3 test/ui_test.py 0.9.0      # interfície clàssica · classic UI (Playwright)
-python3 test/ui_modern.py 0.9.0    # selector UI clàssica/moderna · UI switch
+python3 test/ui_test.py 0.10.0      # interfície clàssica · classic UI (Playwright)
+python3 test/ui_modern.py 0.10.0   # selector UI clàssica/moderna · UI switch
+python3 test/ui_carpeta.py 0.10.0  # carpeta de llibretes · notebook folder
 ```
+
+## Carpeta de llibretes · Notebook folder
+
+**CA** · *Fitxer › Desa en una carpeta* (Chrome, Edge i Opera d'escriptori): desa automàticament `nom.gnotes.json` i els adjunts a `fitxers/`. IndexedDB continua sent la còpia de treball.
+**EN** · *File › Save to a folder* (desktop Chrome, Edge, Opera): autosaves `name.gnotes.json` plus attachments in `fitxers/`. IndexedDB remains the working copy.
 
 ## Opcionals amb xarxa · Optional network features
 

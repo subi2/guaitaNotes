@@ -151,3 +151,14 @@ test('llibreta sense gravetat: les singularitats no atrauen (0.8)', () => {
   assert.equal(C.showIso(nb), false);
   delete nb.isolinies; assert.equal(C.showIso(nb), true);
 });
+
+test('noms de fitxer dels adjunts a la carpeta (0.10)', () => {
+  assert.equal(C.blobFileName('abc123', 'audio/webm;codecs=opus'), 'abc123.webm');
+  assert.equal(C.blobFileName('x1', 'image/jpeg'), 'x1.jpg');
+  assert.equal(C.blobFileName('x2', 'application/pdf'), 'x2.pdf');
+  assert.equal(C.blobFileName('x3', ''), 'x3.bin');
+  assert.equal(C.blobIdFromFileName('abc123.webm'), 'abc123');
+  assert.equal(C.blobIdFromFileName('.DS_Store'), null);
+  assert.equal(C.safeFileName('Notes: SBS/2026?'), 'Notes SBS 2026');
+  assert.equal(C.safeFileName('   '), 'guaitaNotes');
+});

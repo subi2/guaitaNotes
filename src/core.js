@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // guaitaNotes — nucli pur (model, regles d'espai, cerca, import/export)
 // © SBS BiM Consulting, Jordi Subirós
-const VERSION = '0.9.1';
+const VERSION = '0.10.0';
 const FORMAT = 'guaitaNotes';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -232,6 +232,17 @@ function simplify(pts, eps) {
   return pts.filter((p, i) => keep[i]);
 }
 
+// ---- carpeta de llibretes (0.10) ----
+const EXT = { 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/svg+xml': 'svg',
+  'application/pdf': 'pdf', 'text/plain': 'txt', 'application/json': 'json', 'application/zip': 'zip' };
+function blobFileName(id, mime) {
+  const m = String(mime || '').split(';')[0].trim().toLowerCase();
+  const e = EXT[m] || (m.includes('/') ? m.split('/')[1].replace(/[^a-z0-9]/g, '').slice(0, 8) : '') || 'bin';
+  return id + '.' + e;
+}
+function blobIdFromFileName(n) { const m = String(n).match(/^([a-z0-9]{6,})\.[a-z0-9]+$/i); return m ? m[1] : null; }
+function safeFileName(s) { const t = String(s || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim(); return t || 'guaitaNotes'; }
+
 // ---- cerca ----
 function textOf(el) {
   const c = el.contingut || {};
@@ -256,5 +267,5 @@ function parseImport(str) {
 
 const Core = { VERSION, FORMAT, uid, norm, MIDES, newState, newNotebook, newElement, newRegion, newSingularity, newColumns,
   ytParse, classifyPaste, isUrl, rectOf, regionContains, regionAt, overlaps, freeSpotNear, matchCriteria, bestSingularity,
-  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked, newVista, filterVista, groupBy, mergeStates, simplify, hasGravity, showIso };
+  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked, newVista, filterVista, groupBy, mergeStates, simplify, hasGravity, showIso, blobFileName, blobIdFromFileName, safeFileName };
 if (typeof module !== 'undefined') module.exports = Core;

@@ -329,3 +329,4 @@ header .tb.sm{margin-left:6px}
 #dlg #sQ{font-size:16px;height:42px}
 .sr{font-size:14px;padding:9px 10px}
 @media (max-width:700px){#dlg{place-items:stretch}#dlg .box,#dlg .box.wide{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;display:flex;flex-direction:column}#dlg .db{flex:1;overflow:auto}.start h2{font-size:20px}}
+footer .stdisc{background:none;border:0;color:var(--dim);font-family:var(--mono);font-size:11px;padding:0 4px}footer .stdisc:hover{color:var(--accent)}footer .stdisc.warn{color:var(--warn)}
