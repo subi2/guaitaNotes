@@ -51,7 +51,7 @@ function renderRibbon() {
   $('rCmd').onclick = searchDlg;
 }
 const DOCK = [['sel', 'Selecciona (1)'], ['pan', 'Mou (H)'], ['text', 'Nota'], ['llapis', 'Dibuix (D)'], ['goma', 'Goma (E)'], ['regio', 'Regió (R)'], ['sing', 'Singularitat (S)'], ['enllac', 'Enllaç (L)'], ['proces', 'Procés (P)']];
-function renderDock() { const d = $('dock'); if (!d) return; d.innerHTML = DOCK.map(([k, t]) => `<button class="db${S.tool === k ? ' on' : ''}" data-t="${k}" title="${esc(t)}" aria-label="${esc(t)}">${ico(k)}</button>`).join('') + `<span class="dsep"></span><button class="db" id="dKan" title="Kanban">${ico('kanban')}</button>`;
+function renderDock() { const d = $('dock'); if (!d) return; d.innerHTML = DOCK.map(([k, t]) => `<button class="dkb${S.tool === k ? ' on' : ''}" data-t="${k}" title="${esc(t)}" aria-label="${esc(t)}">${ico(k)}</button>`).join('') + `<span class="dsep"></span><button class="dkb" id="dKan" title="Kanban">${ico('kanban')}</button>`;
   d.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { setView('llenc'); setTool(b.dataset.t); renderDock(); }); $('dKan').onclick = () => setView(S.view === 'kanban' ? 'llenc' : 'kanban'); }
 function ctxItems() {
   if (S.selKind === 'el') { const els = selected(), one = els.length === 1 ? els[0] : null;
@@ -119,7 +119,7 @@ HOOKS.init.push(() => {
     const box = document.createElement('div'); box.id = 'scmd'; q.after(box);
     const draw = () => { const v = Core.norm(q.value.trim()); const cs = v ? commandList().filter(c => Core.norm(c.l + ' ' + c.p).includes(v)).slice(0, 6) : [];
       box.innerHTML = cs.length ? `<div class="tlbl">${esc(tr('Accions'))}</div>` + cs.map((c, i) => `<div class="sr" data-c="${i}"><span class="bar" style="background:var(--accent)"></span><span>${esc(c.l)}</span><span class="w">${esc(c.p)}</span></div>`).join('') : '';
-      box.querySelectorAll('[data-c]').forEach(d => d.onclick = () => { $('dlg').classList.add('hidden'); cs[+d.dataset.c].f(); }); };
+      box.querySelectorAll('[data-c]').forEach(d => d.onclick = () => { $('dlg').classList.add('hidden'); cs[+d.dataset.c].f(); }); const em = $('sres').querySelector('.empty'); if (em) em.style.display = cs.length ? 'none' : ''; };
     q.addEventListener('input', draw); };
   $('menubar').classList.toggle('hidden', isModern()); $('searchBtn').onclick = () => searchDlg();
   const sw = document.createElement('div'); sw.id = 'uiSwitch'; sw.className = 'seg'; const th = document.createElement('button'); th.id = 'themeHdr'; th.className = 'tb sm';
