@@ -25,7 +25,7 @@ function stateBadge(el, n) {
 function fillFx(d, el, card) {
   const n = S.st.llibretes.find(x => x.id === el.llibretaId) || nb(), c = el.contingut || {};
   if (el.tipus === 'video') c.videoId = String(c.videoId || '').replace(/[^A-Za-z0-9_-]/g, '');
-  d.className = 'fx t-' + el.tipus + (card ? ' card' : '');
+  d.className = 'fx t-' + el.tipus + (card ? ' card' : '') + (el.solt && !card ? ' solt' : ''); d.style.setProperty('--fs', (el.fs || 22) + 'px');
   const tags = (el.etiquetes || []).map(t => '#' + t).join(' ');
   let body = '';
   switch (el.tipus) {

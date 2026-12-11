@@ -21,7 +21,7 @@ function ribbonDef() {
       ['Safata', [['col', 'Col·loca-ho tot', () => $('placeAll').click()], ['safata', 'Torna-hi', unplaceSel]]],
       ['Edició', [['desfes', 'Desfés', undo, 'Ctrl+Z'], ['refes', 'Refés', redo, 'Ctrl+Y'], ['paperera', 'Elimina', deleteSelection, 'Supr']]]]],
     insereix: ['Insereix', [
-      ['Al llenç', [['text', 'Nota', () => { setView('llenc'); setTool('text'); }], ['llapis', 'Dibuix', () => { setView('llenc'); setTool('llapis'); }, 'D'], ['enllac', 'Enllaç', () => { setView('llenc'); setTool('enllac'); }, 'L']]],
+      ['Al llenç', [['text', 'Nota', () => { setView('llenc'); setTool('text'); }], ['head', 'Text solt', () => { setView('llenc'); newLooseText(); }], ['llapis', 'Dibuix', () => { setView('llenc'); setTool('llapis'); }, 'D'], ['enllac', 'Enllaç', () => { setView('llenc'); setTool('enllac'); }, 'L']]],
       ['Espai', [['regio', 'Regió', () => { setView('llenc'); setTool('regio'); }, 'R'], ['sing', 'Singularitat', () => { setView('llenc'); setTool('sing'); }, 'S']]],
       ['Procés', [['proces', 'Inicia', () => startProcessDlg(), 'P'], ['opcions', 'Plantilles', templatesDlg]]]]],
     organitza: ['Organitza', [
@@ -31,7 +31,7 @@ function ribbonDef() {
     vista: ['Vista', [
       ['Mode', [['mapa', 'Llenç', () => setView('llenc'), '', () => S.view === 'llenc'], ['kanban', 'Kanban', () => setView('kanban'), '', () => S.view === 'kanban']]],
       ['Zoom', [['ajusta', 'Ajusta', () => { setView('llenc'); fitAll(); }, 'Maj+1'], ['zin', 'Apropa', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 1.25)], ['zout', 'Allunya', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 0.8)], ['desfes', 'On era', camBack]]],
-      ['Fons', [['net', 'Net', () => setFons('patro', 'net'), '', () => !(nb().fons || {}).patro || nb().fons.patro === 'net'], ['quad', 'Quadrícula', () => setFons('patro', 'quadricula'), '', () => (nb().fons || {}).patro === 'quadricula'], ['ratlles', 'Línies', () => setFons('patro', 'linies'), '', () => (nb().fons || {}).patro === 'linies']]],
+      ['Fons', [['color', 'Paper', paperDlg], ['net', 'Net', () => setFons('patro', 'net'), '', () => !(nb().fons || {}).patro || nb().fons.patro === 'net'], ['quad', 'Quadrícula', () => setFons('patro', 'quadricula'), '', () => (nb().fons || {}).patro === 'quadricula'], ['ratlles', 'Línies', () => setFons('patro', 'linies'), '', () => (nb().fons || {}).patro === 'linies']]],
       ['Singularitats', [['sing', 'Gravetat', toggleGravity, '', () => Core.hasGravity(nb())], ['iso', 'Isolínies', toggleIso, '', () => Core.showIso(nb())]]],
       ['Aspecte', [[theme() === 'clar' ? 'lluna' : 'sol', theme() === 'clar' ? 'Fosc' : 'Clar', () => setTheme(theme() === 'clar' ? 'fosc' : 'clar', true)], ['mapa', 'Minimapa', () => { $('mini').classList.toggle('hidden'); drawMini(); }], ['llibreta', 'Panells', () => { togglePanel('left'); togglePanel('right'); }], ['menu', 'UI clàssica', () => setUI('classica')]]]]],
     comparteix: ['Comparteix', [
@@ -55,8 +55,8 @@ function renderDock() { const d = $('dock'); if (!d) return; d.innerHTML = DOCK.
   d.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { setView('llenc'); setTool(b.dataset.t); renderDock(); }); $('dKan').onclick = () => setView(S.view === 'kanban' ? 'llenc' : 'kanban'); }
 function ctxItems() {
   if (S.selKind === 'el') { const els = selected(), one = els.length === 1 ? els[0] : null;
-    return [one && one.tipus === 'text' ? ['text', 'Edita', () => startEdit(one.id)] : null, ['tasca', els.every(e => e.tasca) ? 'Treu tasca' : 'Tasca', toggleTask], ['etiqueta', 'Etiqueta', tagSelDlg], ['color', 'Color', colorPop], ['enllac', 'Enllaça', () => { S.linkFrom = els[0].id; setTool('enllac'); S.linkFrom = els[0].id; toast('Ara clica l\'element de destí'); }], ['safata', 'A la safata', unplaceSel], ['paperera', 'Elimina', deleteSelection]].filter(Boolean); }
-  if (S.selKind === 'reg') { const r = selected()[0]; return r ? [['text', 'Reanomena', () => renameRegion(r)], ['ajusta', 'Ajusta', () => flyTo(r.forma)], ['kanban', 'Kanban', () => { KB.reg = r.id; setView('kanban'); }], ['paperera', 'Elimina', deleteSelection]] : []; }
+    return [one && one.tipus === 'text' ? ['text', 'Edita', () => startEdit(one.id)] : null, one && one.tipus === 'text' ? ['head', one.solt ? 'En caixa' : 'Solt', toggleLoose] : null, ['tasca', els.every(e => e.tasca) ? 'Treu tasca' : 'Tasca', toggleTask], ['etiqueta', 'Etiqueta', tagSelDlg], ['color', 'Color', colorPop], ['enllac', 'Enllaça', () => { S.linkFrom = els[0].id; setTool('enllac'); S.linkFrom = els[0].id; toast('Ara clica l\'element de destí'); }], ['safata', 'A la safata', unplaceSel], ['paperera', 'Elimina', deleteSelection]].filter(Boolean); }
+  if (S.selKind === 'reg') { const r = selected()[0]; return r ? [['text', 'Reanomena', () => renameRegion(r)], ['ajusta', 'Ajusta', () => flyTo(r.forma)], ['exporta', 'Imprimeix', () => printRegion(r)], ['kanban', 'Kanban', () => { KB.reg = r.id; setView('kanban'); }], ['paperera', 'Elimina', deleteSelection]] : []; }
   if (S.selKind === 'sing') return [['sing', 'Reubica-hi', () => $('sGo') && $('sGo').click()], ['paperera', 'Elimina', deleteSelection]];
   return [];
 }

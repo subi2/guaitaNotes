@@ -23,7 +23,7 @@ with sync_playwright() as p:
         pg.locator('#dock [data-t=regio]').click(); chk(ev("S.tool") == 'regio', lang + ' el moll canvia d\'eina'); pg.locator('#dock [data-t=sel]').click()
         ev("setSel('el',[nbEls()[0].id])"); pg.wait_for_timeout(100)
         chk(pg.locator('#ctxbar:not(.hidden) button').count() >= 5, lang + ' barra contextual sobre la selecció')
-        pg.locator('#ctxbar button').nth(1).click(); pg.wait_for_timeout(50)
+        pg.locator('#ctxbar button', has_text=('Task' if lang else 'Tasca')).first.click(); pg.wait_for_timeout(50)
         chk(ev("nbEls()[0].tasca!==null"), lang + ' la barra contextual converteix en tasca')
         box = pg.locator('#stage').bounding_box()
         pg.mouse.click(box['x'] + 700, box['y'] + 650, button='right'); pg.wait_for_timeout(250)

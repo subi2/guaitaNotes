@@ -162,3 +162,14 @@ test('noms de fitxer dels adjunts a la carpeta (0.10)', () => {
   assert.equal(C.safeFileName('Notes: SBS/2026?'), 'Notes SBS 2026');
   assert.equal(C.safeFileName('   '), 'guaitaNotes');
 });
+
+test('formats ISO de regió (0.12)', () => {
+  assert.deepEqual(C.isoSize('A4', 'V'), { w: 210, h: 297 });
+  assert.deepEqual(C.isoSize('A4', 'H'), { w: 297, h: 210 });
+  assert.deepEqual(C.isoSize('A0', 'V'), { w: 841, h: 1189 });
+  assert.deepEqual(C.isoSize('A3', 'H'), { w: 420, h: 297 });
+  assert.equal(C.isoSize('X9', 'H'), null);
+  const px = C.isoPx('A3', 'H'); assert.equal(Math.round(px.w / px.h * 1000), Math.round(420 / 297 * 1000));
+  assert.equal(C.luminance('#ffffff') > 0.9, true);
+  assert.equal(C.luminance('#0E1116') < 0.1, true);
+});

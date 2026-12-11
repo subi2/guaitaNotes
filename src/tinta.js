@@ -1,6 +1,6 @@
 // ---- tinta (0.5): llapis amb pressió, goma; cada grup de traços és un element ----
 const INK = { cur: null, last: null };
-function inkOpts() { const clar = nb().fons && nb().fons.to === 'clar'; return Object.assign({ color: clar ? '#1b1f24' : '#E7EAEE', gruix: 2.5, llapisAuto: true }, S.st.opcions.tinta || {}); }
+function inkOpts() { const clar = paperClar(); return Object.assign({ color: clar ? '#1b1f24' : '#E7EAEE', gruix: 2.5, llapisAuto: true }, S.st.opcions.tinta || {}); }
 function inkDown(e, wp) {
   const auto = e.pointerType === 'pen' && S.tool === 'sel' && inkOpts().llapisAuto && !e.target.closest('.fx');
   if (S.tool === 'goma') { const fx = e.target.closest('.fx.t-tinta'); if (fx) mutate(() => { S.st.elements = S.st.elements.filter(x => x.id !== fx.dataset.id); tomb(fx.dataset.id); }); return true; }

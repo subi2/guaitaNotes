@@ -5,13 +5,13 @@ const MENU_ICONS = { 'Llibreta nova': 'llibreta', 'Reanomena la llibreta…': 't
   'Llenç': 'mapa', 'Kanban': 'kanban', 'Ajusta-ho tot a pantalla': 'ajusta', 'Torna on era': 'desfes', 'Endavant': 'refes', 'Apropa': 'zin', 'Allunya': 'zout', 'Fons del llenç': 'quad', 'Minimapa': 'mapa', 'Pantalla de captura': 'foto', 'Tema de la interfície': 'sol', 'Pantalla d\'inici': 'marca', 'Interfície': 'menu', 'Clàssica (menús)': 'menu', 'Moderna (cinta d\'eines)': 'kanban', 'Vistes desades': 'vista', 'Vista nova…': 'vista',
   'Obre el kanban': 'kanban', 'Inicia un procés…': 'proces', 'Plantilles de procés…': 'proces', 'Selecciona': 'sel', 'Mou la vista': 'pan', 'Regió': 'regio', 'Enllaç': 'enllac', 'Procés': 'proces', 'Llapis': 'llapis', 'Goma': 'goma', 'Opcions del llapis…': 'opcions', 'Reubica cap a la singularitat': 'sing',
   'Transcriu la nota de veu seleccionada': 'veu', 'Opcions de transcripció…': 'opcions', 'Sincronitza amb Dropbox': 'sync', 'Sincronitza ara': 'sync', 'Sincronitza amb Google Drive': 'sync', 'Configura Google Drive…': 'opcions', 'Configura Dropbox…': 'opcions', 'Dreceres de teclat': 'ajuda', 'Avisos legals i de tercers': 'ajuda', 'Quant a guaitaNotes': 'marca',
-  'Net (sense referències)': 'net', 'Gravetat de les singularitats': 'sing', 'Isolínies': 'iso', 'Quadrícula': 'quad', 'Línies': 'ratlles', 'Fosc': 'lluna', 'Clar (paper blanc)': 'sol' };
+  'Net (sense referències)': 'net', 'Gravetat de les singularitats': 'sing', 'Isolínies': 'iso', 'Quadrícula': 'quad', 'Línies': 'ratlles', 'Fosc': 'lluna', 'Clar (paper blanc)': 'sol', 'Blanc': 'sol', 'Color del paper…': 'color', 'Text solt al llenç': 'text', 'Text solt / en caixa': 'text', 'Imprimeix la regió seleccionada': 'exporta' };
 function theme() { try { return localStorage.getItem('gn_tema') || 'fosc'; } catch (e) { return 'fosc'; } }
 function setTheme(t, alsoCanvas) {
   try { localStorage.setItem('gn_tema', t); } catch (e) {}
   document.body.classList.toggle('light', t === 'clar');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'clar' ? '#F3F4F6' : '#0E1116');
-  if (alsoCanvas && S.st) { S.st.llibretes.forEach(n => n.fons = Object.assign({ patro: 'net' }, n.fons, { to: t })); persist(); setTool(S.tool); }
+  if (alsoCanvas && S.st) { S.st.llibretes.forEach(n => { if (!(n.fons && n.fons.color)) n.fons = Object.assign({ patro: 'net' }, n.fons, { to: t }); }); persist(); setTool(S.tool); }
   const b = $('themeBtn'); if (b) { b.innerHTML = ico(t === 'clar' ? 'lluna' : 'sol'); b.title = t === 'clar' ? 'Tema fosc' : 'Tema clar'; }
   scheduleDraw && CV.ctx && scheduleDraw();
 }
@@ -19,7 +19,7 @@ const IBAR = () => [
   ['Captura', [['text', 'Escriu una idea (N)', focusCapture], ['veu', 'Nota de veu (V)', toggleRecord], ['foto', 'Foto o imatge', () => pickFiles('image/*')], ['fitxer', 'Fitxers', () => $('fileIn').click()]]],
   ['Organitza', [['tasca', 'Converteix en tasca (T)', toggleTask], ['etiqueta', 'Etiqueta la selecció', tagSelDlg], ['safata', 'Torna a la safata', unplaceSel], ['sing', 'Reubica cap a la singularitat', relocateSel], ['paperera', 'Elimina (Supr)', deleteSelection]]],
   ['Vista', [['mapa', 'Llenç', () => setView('llenc'), () => S.view === 'llenc'], ['kanban', 'Kanban', () => setView('kanban'), () => S.view === 'kanban'], ['vista', 'Vista nova', () => newVistaDlg()], ['ajusta', 'Ajusta-ho tot (Maj+1)', () => { setView('llenc'); fitAll(); }], ['zout', 'Allunya (−)', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 0.8)], ['zin', 'Apropa (+)', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 1.25)]]],
-  ['Fons', [['net', 'Fons net', () => setFons('patro', 'net'), () => (nb().fons || {}).patro === 'net' || !(nb().fons || {}).patro], ['quad', 'Quadrícula', () => setFons('patro', 'quadricula'), () => (nb().fons || {}).patro === 'quadricula'], ['ratlles', 'Línies', () => setFons('patro', 'linies'), () => (nb().fons || {}).patro === 'linies'], ['color', 'Paper clar o fosc', () => setFons('to', (nb().fons || {}).to === 'clar' ? 'fosc' : 'clar')]]],
+  ['Fons', [['net', 'Fons net', () => setFons('patro', 'net'), () => (nb().fons || {}).patro === 'net' || !(nb().fons || {}).patro], ['quad', 'Quadrícula', () => setFons('patro', 'quadricula'), () => (nb().fons || {}).patro === 'quadricula'], ['ratlles', 'Línies', () => setFons('patro', 'linies'), () => (nb().fons || {}).patro === 'linies'], ['color', 'Color del paper del llenç', paperDlg]]],
   ['Singularitats', [['sing', 'Gravetat: activa o desactiva l\'atracció', toggleGravity, () => Core.hasGravity(nb())], ['iso', 'Mostra o amaga les isolínies', toggleIso, () => Core.showIso(nb())]]],
   ['Edició', [['desfes', 'Desfés (Ctrl+Z)', undo], ['refes', 'Refés (Ctrl+Y)', redo], ['cerca', 'Cerca (Ctrl+K)', searchDlg]]]
 ];

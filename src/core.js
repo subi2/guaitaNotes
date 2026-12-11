@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // guaitaNotes — nucli pur (model, regles d'espai, cerca, import/export)
 // © SBS BiM Consulting, Jordi Subirós
-const VERSION = '0.11.0';
+const VERSION = '0.12.0';
 const FORMAT = 'guaitaNotes';
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -243,6 +243,15 @@ function blobFileName(id, mime) {
 function blobIdFromFileName(n) { const m = String(n).match(/^([a-z0-9]{6,})\.[a-z0-9]+$/i); return m ? m[1] : null; }
 function safeFileName(s) { const t = String(s || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim(); return t || 'guaitaNotes'; }
 
+// ---- formats ISO i color (0.12) ----
+const ISO = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420], A4: [210, 297], A5: [148, 210] };
+const MM = 96 / 25.4;
+function isoSize(paper, orient) { const s = ISO[paper]; if (!s) return null; return orient === 'H' ? { w: s[1], h: s[0] } : { w: s[0], h: s[1] }; }
+function isoPx(paper, orient) { const s = isoSize(paper, orient); return s ? { w: Math.round(s.w * MM * 100) / 100, h: Math.round(s.h * MM * 100) / 100 } : null; }
+function luminance(hex) { const h = String(hex || '').replace('#', ''); const v = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); if (isNaN(v)) return 0;
+  const c = [v >> 16 & 255, v >> 8 & 255, v & 255].map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+
 // ---- cerca ----
 function textOf(el) {
   const c = el.contingut || {};
@@ -267,5 +276,5 @@ function parseImport(str) {
 
 const Core = { VERSION, FORMAT, uid, norm, MIDES, newState, newNotebook, newElement, newRegion, newSingularity, newColumns,
   ytParse, classifyPaste, isUrl, rectOf, regionContains, regionAt, overlaps, freeSpotNear, matchCriteria, bestSingularity,
-  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked, newVista, filterVista, groupBy, mergeStates, simplify, hasGravity, showIso, blobFileName, blobIdFromFileName, safeFileName };
+  magnetPull, isoField, makeTask, columnTasks, setTaskState, removeColumn, textOf, search, serialize, parseImport, newTemplate, startProcess, blocked, newVista, filterVista, groupBy, mergeStates, simplify, hasGravity, showIso, blobFileName, blobIdFromFileName, safeFileName, isoSize, isoPx, luminance, ISO };
 if (typeof module !== 'undefined') module.exports = Core;

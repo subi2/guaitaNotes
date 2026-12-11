@@ -3,7 +3,7 @@ const TOOLS_BASE = [['sel', 'Selecciona (1 o Esc)'], ['pan', 'Mou la vista (H o 
 function setTool(t) {
   S.tool = t; S.linkFrom = null;
   const st = $('stage'); st.className = st.className.replace(/\btool-\w+/g, '').trim(); st.classList.add('tool-' + t);
-  if (nb().fons && nb().fons.to === 'clar') st.classList.add('clar');
+  if (paperClar()) st.classList.add('clar');
   document.querySelectorAll('#toolbar .tb').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   const hints = { regio: 'Arrossega per dibuixar una regió. Dins d\'una secció serà una pàgina.', sing: 'Clica on vulguis posar la singularitat.', enllac: 'Clica l\'element d\'origen i després el de destí.', text: 'Clica on vulguis escriure.', proces: 'Clica on vols començar el procés.', llapis: 'Dibuixa. Els traços seguits s\'agrupen en un mateix dibuix.', goma: 'Clica un traç per esborrar-lo.' };
   $('hint').textContent = hints[t] || ''; $('hint').classList.toggle('hidden', !hints[t]);
@@ -30,7 +30,7 @@ function menuDef() {
     ['Vista', [['Llenç', () => setView('llenc'), '', S.view === 'llenc'], ['Kanban', () => setView('kanban'), '', S.view === 'kanban'], '-',
       ['Ajusta-ho tot a pantalla', fitAll, 'Maj+1'], ['Torna on era', camBack, 'Alt+←'], ['Endavant', camFwd, 'Alt+→'], ['Apropa', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 1.25), '+'], ['Allunya', () => zoomAt({ x: CV.W / 2, y: CV.H / 2 }, 0.8), '−'], '-',
       ['Fons del llenç', [['Net (sense referències)', () => setFons('patro', 'net'), '', !f.patro || f.patro === 'net'], ['Quadrícula', () => setFons('patro', 'quadricula'), '', f.patro === 'quadricula'], ['Línies', () => setFons('patro', 'linies'), '', f.patro === 'linies'], '-',
-        ['Fosc', () => setFons('to', 'fosc'), '', f.to !== 'clar'], ['Clar (paper blanc)', () => setFons('to', 'clar'), '', f.to === 'clar']]], '-',
+        ['Fosc', () => setPaper('#0E1116'), '', paperColor() === '#0E1116'], ['Blanc', () => setPaper('#FFFFFF'), '', paperColor().toUpperCase() === '#FFFFFF'], ['Color del paper…', paperDlg]]], '-',
       ['Panell de llibretes', () => togglePanel('left'), '', !$('left').classList.contains('closed')], ['Panell de safata', () => togglePanel('right'), '', !$('right').classList.contains('closed')], ['Minimapa', () => { $('mini').classList.toggle('hidden'); drawMini(); }, '', !$('mini').classList.contains('hidden')], '-',
       ['Pantalla de captura', openCapture]]],
     ['Tasques', [['Converteix en tasca / treu-la', toggleTask, 'T'], ['Obre el kanban', () => setView('kanban')]]],

@@ -21,10 +21,10 @@ Open it from GitHub Pages and choose «Install» or «Add to Home Screen». It w
 ```bash
 node build.js                      # out/guaitaNotes_v<versió>[_EN|-prova_moderna].html
 node --test test/*.test.js         # nucli · core
-python3 test/ui_test.py 0.11.0      # interfície clàssica · classic UI (Playwright)
-python3 test/ui_modern.py 0.11.0   # selector UI clàssica/moderna · UI switch
-python3 test/ui_carpeta.py 0.11.0  # carpeta de llibretes · notebook folder
-python3 test/ui_gdrive.py 0.11.0   # Google Drive (API simulada · mocked API)
+python3 test/ui_test.py 0.12.0      # interfície clàssica · classic UI (Playwright)
+python3 test/ui_modern.py 0.12.0   # selector UI clàssica/moderna · UI switch
+python3 test/ui_carpeta.py 0.12.0  # carpeta de llibretes · notebook folder
+python3 test/ui_gdrive.py 0.12.0   # Google Drive (API simulada · mocked API)
 ```
 
 ## Carpeta de llibretes · Notebook folder

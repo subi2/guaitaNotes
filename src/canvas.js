@@ -8,7 +8,7 @@ function evPt(e) { const r = $('stage').getBoundingClientRect(); return { x: e.c
 function zoomClass(z) { return z < 0.3 ? 'z-far' : z < 0.65 ? 'z-mid' : 'z-near'; }
 
 function resizeCanvas() {
-  const st = $('stage'), cv = $('cv'); CV.dpr = window.devicePixelRatio || 1;
+  const st = $('stage'), cv = $('cv'); CV.dpr = CV.printDpr || window.devicePixelRatio || 1;
   CV.W = st.clientWidth; CV.H = st.clientHeight;
   cv.width = Math.max(1, CV.W * CV.dpr); cv.height = Math.max(1, CV.H * CV.dpr);
   CV.ctx = cv.getContext('2d'); applyCam();
@@ -67,9 +67,9 @@ function sField(s, x, y) {
 }
 function draw() {
   const ctx = CV.ctx; if (!ctx) return;
-  const n = nb(), c = n.camera, clar = n.fons && n.fons.to === 'clar';
+  const n = nb(), c = n.camera, clar = paperClar(n);
   ctx.setTransform(CV.dpr, 0, 0, CV.dpr, 0, 0);
-  ctx.fillStyle = clar ? '#F7F8F9' : '#0E1116'; ctx.fillRect(0, 0, CV.W, CV.H);
+  ctx.fillStyle = paperColor(n); ctx.fillRect(0, 0, CV.W, CV.H);
   $('stage').classList.toggle('clar', clar);
   drawPattern(ctx, n, clar);
   const regs = S.st.regions.filter(r => r.llibretaId === n.id).sort((a, b) => Core.regionContains(a, { x: b.forma.x, y: b.forma.y }) ? -1 : 0);
@@ -86,7 +86,7 @@ function drawPattern(ctx, n, clar) {
   const c = n.camera; let step = p === 'linies' ? 32 : 40;
   while (step * c.z < 14) step *= 5;
   const o = s2w({ x: 0, y: 0 }), e = s2w({ x: CV.W, y: CV.H });
-  ctx.lineWidth = 1; ctx.strokeStyle = clar ? '#DCE1E6' : '#1A1F27';
+  ctx.lineWidth = 1; ctx.strokeStyle = clar ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.065)';
   ctx.beginPath();
   for (let y = Math.floor(o.y / step) * step; y <= e.y; y += step) { const sy = Math.round(w2s({ x: 0, y }).y) + 0.5; ctx.moveTo(0, sy); ctx.lineTo(CV.W, sy); }
   if (p === 'quadricula') for (let x = Math.floor(o.x / step) * step; x <= e.x; x += step) { const sx = Math.round(w2s({ x, y: 0 }).x) + 0.5; ctx.moveTo(sx, 0); ctx.lineTo(sx, CV.H); }
@@ -173,7 +173,7 @@ function edgePoint(e, toward) {
 }
 function drawMini() {
   const m = $('mini'); if (!m || m.classList.contains('hidden')) return;
-  const ctx = m.getContext('2d'), W = m.width, H = m.height, n = nb(), clar = n.fons && n.fons.to === 'clar';
+  const ctx = m.getContext('2d'), W = m.width, H = m.height, n = nb(), clar = paperClar(n);
   ctx.clearRect(0, 0, W, H);
   const b = contentBounds(); const vw = { x: s2w({ x: 0, y: 0 }).x, y: s2w({ x: 0, y: 0 }).y, w: CV.W / cam().z, h: CV.H / cam().z };
   let box = b ? { x: Math.min(b.x, vw.x), y: Math.min(b.y, vw.y) } : { x: vw.x, y: vw.y };
@@ -205,7 +205,7 @@ function initStage() {
   const st = $('stage');
   new ResizeObserver(resizeCanvas).observe(st);
   st.addEventListener('wheel', e => { e.preventDefault(); const sp = evPt(e);
-    if (e.ctrlKey || !e.shiftKey && Math.abs(e.deltaX) < 1 && Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 50) zoomAt(sp, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)));
+    if (e.ctrlKey || !e.shiftKey && Math.abs(e.deltaX) < 1 && Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 50) zoomAt(sp, Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * (e.ctrlKey ? 0.006 : 0.0006)));
     else { const c = cam(); c.x += e.deltaX / c.z; c.y += e.deltaY / c.z; applyCam(); persist(); } }, { passive: false });
   st.addEventListener('pointerdown', onDown);
   st.addEventListener('pointermove', onMove);
@@ -271,7 +271,7 @@ function onMove(e) {
   if (d.kind === 'move') { if (Math.abs(dx) + Math.abs(dy) > 2 / c.z) d.moved = true; for (const s of d.start) { s.o.pos.x = Math.round(s.x + dx); s.o.pos.y = Math.round(s.y + dy); placeFx(s.o); } scheduleDraw(); return; }
   if (d.kind === 'resize') { d.el.mida.w = Math.max(120, Math.round(d.w + dx)); d.el.mida.h = Math.max(44, Math.round(d.h + dy)); placeFx(d.el); scheduleDraw(); return; }
   if (d.kind === 'sing') { d.s.pos.x = Math.round(d.x + dx); d.s.pos.y = Math.round(d.y + dy); scheduleDraw(); return; }
-  if (d.kind === 'regsize') { d.r.forma.w = Math.max(80, Math.round(d.w + dx)); d.r.forma.h = Math.max(60, Math.round(d.h + dy)); scheduleDraw(); return; }
+  if (d.kind === 'regsize') { d.r.forma.w = Math.max(80, Math.round(d.w + dx)); d.r.forma.h = Math.max(60, Math.round(d.h + dy)); if (d.r.format) { const iso = Core.isoPx(d.r.format.paper, d.r.format.orient); d.r.format.k = Math.round(d.r.forma.w / iso.w * 1000) / 1000; d.r.forma.h = Math.round(iso.h * d.r.format.k); } scheduleDraw(); return; }
   if (d.kind === 'reg') { d.r.forma.x = Math.round(d.x + dx); d.r.forma.y = Math.round(d.y + dy);
     for (const s of d.carry) { s.o.pos.x = Math.round(s.x + dx); s.o.pos.y = Math.round(s.y + dy); placeFx(s.o); }
     for (const s of d.subs) { s.o.forma.x = Math.round(s.x + dx); s.o.forma.y = Math.round(s.y + dy); } scheduleDraw(); return; }
@@ -310,6 +310,7 @@ function onDbl(e) {
   const sp = evPt(e), rl = hitRegionLabel(sp);
   if (rl) { renameRegion(rl); return; }
   if (hitSing(sp)) return;
+  if (e.altKey) { newLooseText(s2w(sp)); return; }
   const el = mutate(() => newTextAt(s2w(sp))); startEdit(el.id);
 }
 function newTextAt(wp) {

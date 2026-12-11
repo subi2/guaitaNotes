@@ -1,6 +1,6 @@
-// guaitaNotes · service worker (v0.11.0) — ús sense connexió
+// guaitaNotes · service worker (v0.12.0) — ús sense connexió
 // Guaita Apps · SPDX-License-Identifier: AGPL-3.0-only · © 2026 SBS BiM Consulting, Jordi Subirós
-const CACHE = 'guaitanotes_en-0.11.0';
+const CACHE = 'guaitanotes_en-0.12.0';
 const SHELL = ['./', './guaitaNotes_EN.html', './manifest.webmanifest', './HLP%20guaitaNotes-help_EN.html', '../icons/icon.svg', '../icons/icon-192.png', '../icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('guaitanotes_en-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

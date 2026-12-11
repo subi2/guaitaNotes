@@ -125,5 +125,7 @@ function elTitle(e) {
   if (e.tipus === 'tinta') return c.titol || 'Dibuix';
   return e.tipus;
 }
+function paperColor(n) { n = n || nb(); const f = n.fons || {}; return f.color || (f.to === 'clar' ? '#F7F8F9' : '#0E1116'); }
+function paperClar(n) { return Core.luminance(paperColor(n)) > 0.35; }
 function colName(n, id) { const c = n.columnes.find(c => c.id === id); return c ? c.nom : ''; }
 function isDoneCol(n, id) { const c = n.columnes.find(c => c.id === id); return !!(c && c.fet); }
